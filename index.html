@@ -1,0 +1,1191 @@
+<meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1e1b4b">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    <link rel="apple-touch-icon" href="icon.svg">
+    <title>EŞLEŞTİRME - 50 Kademeli Hafıza Oyunu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&amp;display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: radial-gradient(circle at top, #1e1b4b 0%, #090d16 65%, #04060c 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            transition: background 0.5s ease;
+        }
+        body.bg-theme-space { background: radial-gradient(circle at 20% 20%, #1d1b4b 0%, #090c1c 58%, #03050a 100%); }
+        body.bg-theme-forest { background: radial-gradient(circle at 25% 15%, #064e3b 0%, #052e2b 55%, #031412 100%); }
+        body.bg-theme-candy { background: radial-gradient(circle at 30% 15%, #701a75 0%, #3b0764 55%, #160526 100%); }
+        body.bg-theme-sunset { background: radial-gradient(circle at 25% 15%, #7c2d12 0%, #451a03 55%, #140803 100%); }
+        .ambient-blobs { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+        .blob { position: absolute; border-radius: 9999px; filter: blur(75px); opacity: 0.24; animation: blobFloat 14s ease-in-out infinite alternate; }
+        .blob-1 { width: 320px; height: 320px; background: #6366f1; top: -80px; left: -60px; }
+        .blob-2 { width: 360px; height: 360px; background: #ec4899; bottom: -100px; right: -70px; animation-delay: -5s; }
+        .blob-3 { width: 260px; height: 260px; background: #10b981; top: 42%; left: 52%; animation-delay: -9s; }
+        @keyframes blobFloat { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(28px, -24px) scale(1.12); } }
+        .card-scene { perspective: 1000px; width: 100%; aspect-ratio: 1 / 1.06; cursor: pointer; position: relative; }
+        .card-inner { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1); border-radius: 1rem; }
+        .card-scene.is-flipped .card-inner, .card-scene.is-matched .card-inner { transform: rotateY(180deg); }
+        .card-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 1rem; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .card-back { background: linear-gradient(145deg, #2563eb 0%, #4f46e5 55%, #6d28d9 100%); border: 2px solid rgba(191, 219, 254, 0.45); box-shadow: 0 8px 18px -4px rgba(15, 23, 42, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.35); transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
+        .card-back.back-dragon { background: linear-gradient(145deg, #b45309 0%, #dc2626 55%, #7c2d12 100%); border-color: rgba(253, 224, 71, 0.65); }
+        .card-back.back-galaxy { background: radial-gradient(circle at 30% 25%, #a855f7 0%, #312e81 55%, #090d16 100%); border-color: rgba(216, 180, 254, 0.6); }
+        .card-back.back-emerald { background: linear-gradient(145deg, #059669 0%, #0d9488 55%, #064e3b 100%); border-color: rgba(110, 231, 183, 0.6); }
+        .card-back.back-rainbow { background: linear-gradient(135deg, #ec4899 0%, #f59e0b 35%, #10b981 70%, #3b82f6 100%); border-color: rgba(255, 255, 255, 0.75); }
+        .card-back::before { content: ""; position: absolute; inset: 5px; border-radius: 0.75rem; border: 1.5px dashed rgba(255, 255, 255, 0.32); pointer-events: none; }
+        .card-scene:hover:not(.is-flipped):not(.is-matched) .card-back { transform: translateY(-3px) scale(1.02); border-color: rgba(254, 240, 138, 0.85); box-shadow: 0 12px 22px -6px rgba(99, 102, 241, 0.55); }
+        .card-back-emblem { font-size: clamp(1.35rem, 3.2vw, 2.2rem); opacity: 0.88; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35)); }
+        .card-front { background: linear-gradient(160deg, #ffffff 0%, #f8fafc 75%, #e2e8f0 100%); color: #0f172a; transform: rotateY(180deg); border: 2px solid #cbd5e1; box-shadow: 0 10px 20px -6px rgba(2, 6, 23, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.9); padding: 0.15rem; }
+        .card-front.special-joker { background: linear-gradient(145deg, #fef08a 0%, #f59e0b 55%, #b45309 100%); border-color: #fde047; }
+        .card-front.special-freeze { background: linear-gradient(145deg, #e0f2fe 0%, #38bdf8 55%, #0284c7 100%); border-color: #bae6fd; }
+        .card-char { line-height: 1; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; filter: drop-shadow(0 4px 8px rgba(15, 23, 42, 0.22)); transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .grid-cols-3 .card-char { font-size: clamp(2.8rem, 8.5vw, 4.9rem); }
+        .grid-cols-4 .card-char { font-size: clamp(2.3rem, 6.8vw, 4.2rem); }
+        .grid-cols-5 .card-char { font-size: clamp(1.9rem, 5.2vw, 3.4rem); }
+        .card-scene.is-matched .card-front { background: linear-gradient(155deg, #ecfdf5 0%, #d1fae5 70%, #a7f3d0 100%); border-color: #10b981; box-shadow: 0 0 22px rgba(16, 185, 129, 0.55); }
+        .card-scene.is-matched .card-char { animation: matchBounce 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .card-scene.is-wrong .card-inner { animation: wrongShake 0.42s ease-in-out; }
+        .card-scene.is-wrong .card-front { background: linear-gradient(155deg, #fef2f2 0%, #fee2e2 100%); border-color: #ef4444; }
+        .card-scene.hint-highlight .card-inner { transform: rotateY(180deg); }
+        .card-scene.hint-highlight .card-front { border-color: #f59e0b; box-shadow: 0 0 26px rgba(245, 158, 11, 0.85); animation: hintPulse 0.6s ease-in-out infinite alternate; }
+        @keyframes matchBounce { 0% { transform: scale(0.85); } 55% { transform: scale(1.16); } 100% { transform: scale(1); } }
+        @keyframes wrongShake { 0%, 100% { transform: rotateY(180deg) translateX(0); } 25% { transform: rotateY(180deg) translateX(-7px); } 75% { transform: rotateY(180deg) translateX(7px); } }
+        @keyframes hintPulse { 0% { box-shadow: 0 0 12px rgba(245, 158, 11, 0.65); } 100% { box-shadow: 0 0 28px rgba(251, 191, 36, 1); } }
+        .floating-pop { position: fixed; pointer-events: none; font-weight: 900; font-size: 1.05rem; z-index: 80; text-shadow: 0 4px 12px rgba(0, 0, 0, 0.65); animation: floatUpFade 0.95s ease-out forwards; }
+        @keyframes floatUpFade { 0% { opacity: 0; transform: translate(-50%, 10px) scale(0.85); } 18% { opacity: 1; transform: translate(-50%, -4px) scale(1.06); } 100% { opacity: 0; transform: translate(-50%, -56px) scale(0.95); } }
+        .confetti-piece { position: fixed; width: 10px; height: 10px; border-radius: 3px; pointer-events: none; z-index: 75; animation: confettiFly 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes confettiFly { 0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); } 100% { opacity: 0; transform: translate(var(--dx, 0px), var(--dy, -70px)) rotate(var(--rot, 180deg)) scale(0.4); } }
+        .game-btn { transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease, filter 0.15s ease; box-shadow: 0 4px 0 rgba(2, 6, 23, 0.55); }
+        .game-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.06); }
+        .game-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 rgba(2, 6, 23, 0.55); }
+        .game-btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+        .card-scene.kb-focused .card-inner { outline: 3px solid #38bdf8; outline-offset: 2px; }
+        .chest-ready { animation: chestWiggle 1.3s ease-in-out infinite; }
+        @keyframes chestWiggle { 0%, 100% { transform: rotate(0deg) scale(1); } 15% { transform: rotate(-10deg) scale(1.08); } 30% { transform: rotate(10deg) scale(1.08); } 45% { transform: rotate(-6deg) scale(1.04); } 60% { transform: rotate(6deg) scale(1.04); } }
+        .modal-enter { animation: modalPop 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
+        @keyframes modalPop { 0% { opacity: 0; transform: scale(0.92) translateY(8px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); border-radius: 999px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.45); border-radius: 999px; }
+        .wheel-stage { position: relative; width: 224px; height: 224px; margin: 0 auto 14px; display: flex; align-items: center; justify-content: center; }
+        .wheel-pointer { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); z-index: 20; font-size: 2rem; line-height: 1; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.75)); pointer-events: none; }
+        .fortune-wheel { width: 216px; height: 216px; border-radius: 9999px; position: relative; background: conic-gradient(#f59e0b 0deg 90deg, #38bdf8 90deg 180deg, #a855f7 180deg 270deg, #10b981 270deg 360deg); border: 5px solid #fef08a; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65), inset 0 0 16px rgba(255, 255, 255, 0.35); transition: transform 3.8s cubic-bezier(0.14, 0.88, 0.22, 1); will-change: transform; }
+        .wheel-slice-label { position: absolute; top: 50%; left: 50%; transform-origin: 0 0; font-weight: 900; font-size: 0.72rem; color: #ffffff; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8); white-space: nowrap; pointer-events: none; }
+        .wheel-hub { position: absolute; width: 44px; height: 44px; border-radius: 9999px; background: radial-gradient(circle at 30% 30%, #ffffff, #cbd5e1); border: 3px solid #0f172a; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6); z-index: 15; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 900; color: #0f172a; pointer-events: none; }
+    </style>
+
+
+    <div class="ambient-blobs" aria-hidden="true">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+    <div id="closedScreen" class="hidden fixed inset-0 z-[100] bg-slate-950/98 backdrop-blur-lg flex items-center justify-center p-4">
+        <div class="max-w-md w-full bg-slate-900 border border-slate-700/80 rounded-3xl p-7 text-center shadow-2xl modal-enter">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-rose-500/15 border border-rose-400/30 flex items-center justify-center text-3xl">🌙</div>
+            <h2 class="text-2xl font-black text-white mb-2">Oyun Kapatıldı</h2>
+            <p class="text-slate-300 text-sm mb-6 leading-relaxed">Tüm ilerlemen, altınların ve başarımların güvenle kaydedildi.</p>
+            <button onclick="reopenGame()" class="game-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-extrabold text-base">Oyunu Yeniden Aç</button>
+        </div>
+    </div>
+    <div id="welcomeModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="max-w-md w-full bg-slate-900/95 border border-indigo-500/40 rounded-3xl p-6 sm:p-7 shadow-2xl modal-enter">
+            <div class="text-center mb-5">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 text-xs font-extrabold uppercase tracking-wider mb-2">50 Kademeli Hafıza Macerası</div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <label for="playerNameInput" class="block text-xs font-extrabold uppercase tracking-wider text-slate-300">Oyuncu Adı</label>
+                    <button type="button" onclick="fillSuggestedPlayerName()" class="text-[11px] font-extrabold text-indigo-300 hover:text-indigo-200 underline">Hızlı İsim Öner</button>
+                </div>
+                <input id="playerNameInput" type="text" maxlength="18" placeholder="Örn: Deniz, Defne, Atlas..." onkeydown="if(event.key==='Enter') submitWelcomeProfile()" class="w-full px-4 py-3 rounded-2xl bg-slate-950/90 border-2 border-slate-700 focus:border-indigo-400 focus:outline-none text-white font-bold text-base placeholder:text-slate-500">
+                <p id="welcomeNameError" class="hidden text-rose-400 text-xs font-bold mt-1.5">Lütfen en az 2 harfli bir isim gir.</p>
+            </div>
+            <div class="mb-6">
+                <span class="block text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-2">Avatar Seç</span>
+                <div id="avatarPickerGrid" class="grid grid-cols-6 gap-2"></div>
+            </div>
+            <button onclick="submitWelcomeProfile()" class="game-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-black text-base">Maceraya Başla →</button>
+        </div>
+    </div>
+    <div id="appContainer" class="relative z-10 max-w-7xl mx-auto">
+        <header class="bg-slate-900/80 backdrop-blur-md border border-slate-700/70 rounded-3xl p-3 sm:p-4 mb-4 shadow-xl flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center text-2xl shadow-lg">🧠</div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg sm:text-xl font-black tracking-tight text-white">EŞLEŞTİRME</h1>
+                        <span id="levelBadgeTop" class="px-2.5 py-0.5 rounded-full bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 text-xs font-black">Seviye 1 / 50</span>
+                    </div>
+                    <p id="levelThemeSubtitle" class="text-xs text-slate-400 font-semibold">12 Kart (4×3) • Sevimli Hayvanlar</p>
+                </div>
+            </div>
+            <div class="flex items-center bg-slate-950/80 p-1 rounded-2xl border border-slate-800 gap-1">
+                <button id="modeBtnClassic" onclick="switchGameMode('classic')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all bg-indigo-600 text-white shadow">🎯 Klasik</button>
+                <button id="modeBtnSpeed" onclick="switchGameMode('speed')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all text-slate-300 hover:text-white">⚡ Hızlı Tur</button>
+                <button id="modeBtnDuel" onclick="switchGameMode('duel')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all text-slate-300 hover:text-white">👥 2 Kişilik</button>
+            </div>
+            <div class="flex items-center flex-wrap gap-1.5 sm:gap-2">
+                <button onclick="toggleModal('dailyModal', true)" class="game-btn relative px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-extrabold">
+                    🎡 Günlük <span id="dailyAlertDot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
+                </button>
+                <button onclick="toggleModal('shopModal', true)" class="game-btn px-3 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/40 text-purple-200 text-xs font-extrabold">🎨 Mağaza</button>
+                <button onclick="openReportModal()" class="game-btn px-3 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-xs font-extrabold">📊 Karne</button>
+                <button id="musicToggleBtn" onclick="toggleMusic()" class="game-btn px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-extrabold text-slate-200">🎵 Kapalı</button>
+                <button id="soundToggleBtn" onclick="toggleSoundEffects()" class="game-btn px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-extrabold text-emerald-300">🔊 Ses Açık</button>
+                <button onclick="toggleFullscreenMode()" class="game-btn px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-extrabold text-slate-200">⛶</button>
+                <button onclick="openExitModal()" class="game-btn px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 text-xs font-extrabold">Çıkış</button>
+            </div>
+        </header>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <section class="lg:col-span-8 bg-slate-900/75 backdrop-blur-md border border-slate-700/70 rounded-3xl p-4 sm:p-5 shadow-2xl">
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mb-3">
+                    <div class="bg-slate-950/75 border border-slate-800 rounded-2xl px-3 py-2"><div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Puan</div><div id="hudScore" class="text-base sm:text-lg font-black text-amber-400">0</div></div>
+                    <div class="bg-slate-950/75 border border-slate-800 rounded-2xl px-3 py-2"><div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Hamle (Hedef)</div><div id="hudMoves" class="text-base sm:text-lg font-black text-white">0 / 10</div></div>
+                    <div id="remainingMovesBox" class="bg-emerald-950/60 border border-emerald-500/40 rounded-2xl px-3 py-2"><div class="text-[10px] uppercase tracking-wider text-emerald-300 font-bold">Kalan Hamle</div><div id="hudRemainingMoves" class="text-base sm:text-lg font-black text-emerald-300">10 hak</div></div>
+                    <div class="bg-slate-950/75 border border-slate-800 rounded-2xl px-3 py-2"><div id="hudTimeOrComboLabel" class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Kombo</div><div id="hudTimeOrComboValue" class="text-base sm:text-lg font-black text-pink-400">x1</div></div>
+                    <div class="col-span-2 sm:col-span-1 bg-slate-950/75 border border-slate-800 rounded-2xl px-3 py-2 flex items-center justify-between sm:justify-center gap-2"><div class="text-left sm:text-center"><div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Eşleşme</div><div id="hudPairs" class="text-base sm:text-lg font-black text-cyan-300">0 / 6</div></div></div>
+                </div>
+                <div id="duelScoreboard" class="hidden grid-cols-2 gap-3 mb-3">
+                    <div id="duelP1Card" class="p-2.5 rounded-2xl border-2 border-amber-400 bg-indigo-950/90 flex items-center justify-between transition-all">
+                        <div class="flex items-center gap-2 min-w-0"><span id="duelP1Avatar" class="text-2xl">🦁</span><div class="truncate"><div id="duelP1Name" class="text-xs sm:text-sm font-black text-white truncate">1. Oyuncu</div><div id="duelP1TurnTag" class="text-[10px] font-black text-amber-300">● SIRA SENDE</div></div></div>
+                        <div id="duelP1Score" class="text-xl sm:text-2xl font-black text-amber-400">0</div>
+                    </div>
+                    <div id="duelP2Card" class="p-2.5 rounded-2xl border-2 border-slate-700 bg-slate-900/80 flex items-center justify-between transition-all opacity-75">
+                        <div class="flex items-center gap-2 min-w-0"><span id="duelP2Avatar" class="text-2xl">🤖</span><div class="truncate"><div class="flex items-center gap-1.5"><span id="duelP2Name" class="text-xs sm:text-sm font-black text-white truncate">Akıllı Bot</span><button id="duelOpponentToggleBtn" type="button" onclick="toggleDuelOpponentType()" class="px-1.5 py-0.5 rounded-md bg-indigo-600/80 hover:bg-indigo-500 text-[10px] font-black text-white shrink-0">👥 Arkadaş</button></div><div id="duelP2TurnTag" class="text-[10px] font-bold text-slate-400">Bekliyor</div></div></div>
+                        <div id="duelP2Score" class="text-xl sm:text-2xl font-black text-pink-400">0</div>
+                    </div>
+                </div>
+                <div id="statusBanner" class="mb-3.5 px-3.5 py-2 rounded-2xl bg-indigo-950/60 border border-indigo-500/30 text-xs sm:text-sm font-bold text-indigo-200 flex items-center justify-between gap-2">
+                    <span id="statusBannerText">3 yıldız için hedef 10 hamle: 10 hamle hakkın kaldı!</span>
+                    <span id="specialLegendTag" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-extrabold text-amber-300 shrink-0"><span>🌟 +25 Altın</span><span>•</span><span>❄️ Süre Dondur</span></span>
+                </div>
+                <div id="gameBoard" class="grid grid-cols-4 gap-2.5 sm:gap-3.5 max-w-2xl mx-auto py-1"></div>
+                <div class="mt-4 pt-3.5 border-t border-slate-800/90 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="hintBtn" onclick="useHint()" class="game-btn px-3.5 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs sm:text-sm flex items-center gap-1.5"><span>💡 İpucu</span><span id="hintCountBadge" class="px-1.5 py-0.5 rounded-full bg-slate-950/20 text-xs">3</span></button>
+                        <button id="buyHintBtn" onclick="buyHintWithGold()" class="game-btn px-3 py-2.5 rounded-2xl bg-yellow-500/20 hover:bg-yellow-500/30 border border-yellow-400/50 text-yellow-200 font-extrabold text-xs">+1 💡 | 35 🪙</button>
+                        <button id="xrayBtn" onclick="useXrayPowerUp()" class="game-btn px-3 py-2.5 rounded-2xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/45 text-cyan-200 font-extrabold text-xs">👁️ Röntgen (45 🪙)</button>
+                        <button id="magnetBtn" onclick="useMagnetPowerUp()" class="game-btn px-3 py-2.5 rounded-2xl bg-fuchsia-500/20 hover:bg-fuchsia-500/30 border border-fuchsia-400/45 text-fuchsia-200 font-extrabold text-xs">🧲 Mıknatıs (40 🪙)</button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="openLevelMapModal()" class="game-btn px-3.5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs sm:text-sm">🗺️ Seviyeler (<span id="unlockedCountText">1</span>/50)</button>
+                        <button onclick="restartCurrentLevel()" class="game-btn px-3 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-extrabold text-xs sm:text-sm">↻</button>
+                    </div>
+                </div>
+            </section>
+            <aside class="lg:col-span-4 bg-slate-900/80 backdrop-blur-md border border-slate-700/70 rounded-3xl p-4 sm:p-5 shadow-2xl space-y-4">
+                <div class="bg-gradient-to-br from-indigo-950/90 via-slate-800/90 to-slate-900 border border-indigo-500/35 rounded-2xl p-3.5 shadow-inner">
+                    <div class="flex items-center gap-3">
+                        <div id="profileAvatarDisplay" class="w-14 h-14 rounded-2xl bg-indigo-500/20 border-2 border-indigo-400/50 flex items-center justify-center text-3xl shadow-md shrink-0">🦁</div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center justify-between gap-1"><span class="text-[11px] uppercase tracking-wider text-indigo-300 font-bold">Kaşif Oyuncu</span><span id="streakBadgeDisplay" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300 border border-orange-400/40">🔥 1 Gün Seri</span></div>
+                            <div id="profileNameDisplay" class="text-lg sm:text-xl font-black text-white truncate">Misafir Oyuncu</div>
+                            <div class="flex items-center gap-3 text-xs font-extrabold mt-0.5"><span class="text-amber-300">🪙 <span id="sidebarGold">0</span> Altın</span><span class="text-yellow-300">⭐ <span id="totalStarsDisplay">0</span>/150</span></div>
+                        </div>
+                        <button onclick="openWelcomeModalForEdit()" class="px-2.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600/70 text-[11px] font-extrabold text-slate-200 shrink-0">Düzenle</button>
+                    </div>
+                    <div class="mt-3">
+                        <div class="flex justify-between text-[11px] font-bold text-slate-300 mb-1"><span>Kademe İlerlemesi</span><span id="levelProgressPercent">2%</span></div>
+                        <div class="w-full h-2.5 rounded-full bg-slate-950 overflow-hidden border border-slate-800"><div id="levelProgressBar" class="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-emerald-400 rounded-full transition-all duration-500" style="width: 2%"></div></div>
+                    </div>
+                </div>
+                <div class="bg-slate-950/75 border border-amber-500/30 rounded-2xl p-3.5">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <button id="treasureChestBtn" onclick="openTreasureChest()" disabled="" class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-2xl transition-all disabled:opacity-60">🧰</button>
+                            <div><div class="text-xs font-black text-amber-300">Hazine Sandığı</div><div id="chestStatusText" class="text-[11px] text-slate-400 font-semibold">100 altına ulaşınca sürpriz ödül verir</div></div>
+                        </div>
+                        <span id="chestProgressLabel" class="text-xs font-black text-amber-400">0/100</span>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden mt-2.5"><div id="chestProgressBar" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all duration-300" style="width: 0%"></div></div>
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-2"><h2 class="text-sm font-black uppercase tracking-wider text-white flex items-center gap-1.5"><span>🏆 Başarı Tablosu</span></h2><span id="badgeCountLabel" class="text-xs font-extrabold text-indigo-300">0/8 Rozet</span></div>
+                    <div id="badgesListContainer" class="space-y-2 max-h-48 overflow-y-auto custom-scroll pr-1"></div>
+                </div>
+                <div class="border-t border-slate-800 pt-3">
+                    <div class="flex items-center justify-between mb-2"><span class="text-xs font-black uppercase tracking-wider text-amber-300">📅 Günlük Görevler</span><button onclick="toggleModal('dailyModal', true)" class="text-[11px] font-extrabold text-indigo-300 hover:underline">Çarkı Aç 🎡</button></div>
+                    <div id="sidebarQuestsList" class="space-y-1.5"></div>
+                </div>
+                <div class="border-t border-slate-800 pt-3">
+                    <div class="flex items-center justify-between mb-2"><span class="text-xs font-black uppercase tracking-wider text-emerald-300">🏅 Kaşif Sıralaması</span><span class="text-[10px] font-bold text-slate-400">Puana Göre</span></div>
+                    <div id="sidebarLeaderboardList" class="space-y-1"></div>
+                </div>
+                <div class="text-[11px] text-slate-400 bg-slate-950/60 border border-slate-800/80 rounded-xl px-3 py-2 flex items-center justify-between">
+                    <span>Klavye: <strong class="text-slate-200">Yön Tuşları</strong> + <strong class="text-slate-200">Enter</strong></span>
+                    <span><strong class="text-slate-200">M</strong> Müzik • <strong class="text-slate-200">F</strong> Tam Ekran</span>
+                </div>
+            </aside>
+        </div>
+    </div>
+    <div id="levelMapModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="max-w-3xl w-full bg-slate-900 border border-slate-700 rounded-3xl p-5 sm:p-6 shadow-2xl modal-enter max-h-[88vh] flex flex-col">
+            <div class="flex items-center justify-between mb-4"><div><h3 class="text-xl font-black text-white">🗺️ 50 Kademe Haritası</h3><p class="text-xs text-slate-400">Açık kademelere tıklayarak doğrudan geçiş yapabilirsin</p></div><button onclick="toggleModal('levelMapModal', false)" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-black text-slate-200">Kapat ✕</button></div>
+            <div id="levelMapGrid" class="grid grid-cols-5 sm:grid-cols-10 gap-2 overflow-y-auto custom-scroll pr-1 py-1"></div>
+        </div>
+    </div>
+    <div id="shopModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="max-w-2xl w-full bg-slate-900 border border-purple-500/40 rounded-3xl p-5 sm:p-6 shadow-2xl modal-enter max-h-[88vh] flex flex-col">
+            <div class="flex items-center justify-between mb-4"><div><h3 class="text-xl font-black text-white">🎨 Kaşif Mağazası</h3><p class="text-xs text-slate-400">Altınlarınla kart desenleri, karakter setleri ve ortam temaları aç</p></div><div class="flex items-center gap-3"><span class="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-black">🪙 <span id="shopGoldDisplay">0</span> Altın</span><button onclick="toggleModal('shopModal', false)" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-black text-slate-200">✕</button></div></div>
+            <div id="shopItemsContainer" class="space-y-5 overflow-y-auto custom-scroll pr-1"></div>
+        </div>
+    </div>
+    <div id="dailyModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="max-w-lg w-full bg-slate-900 border border-amber-500/40 rounded-3xl p-5 sm:p-6 shadow-2xl modal-enter max-h-[88vh] overflow-y-auto custom-scroll">
+            <div class="flex items-center justify-between mb-4"><h3 class="text-xl font-black text-white">🎡 Günlük Şans Çarkı &amp; Görevler</h3><button onclick="toggleModal('dailyModal', false)" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-black text-slate-200">✕</button></div>
+            <div class="bg-slate-950/80 border border-amber-400/30 rounded-2xl p-4 text-center mb-5">
+                <div class="wheel-stage" aria-hidden="true">
+                    <div class="wheel-pointer">▼</div>
+                    <div id="fortuneWheelDisc" class="fortune-wheel">
+                        <span class="wheel-slice-label" style="transform: rotate(-45deg) translate(34px, -6px);">🪙 +40</span>
+                        <span class="wheel-slice-label" style="transform: rotate(45deg) translate(34px, -6px);">💡 +2</span>
+                        <span class="wheel-slice-label" style="transform: rotate(135deg) translate(34px, -6px);">⭐ +250</span>
+                        <span class="wheel-slice-label" style="transform: rotate(225deg) translate(34px, -6px);">🎁 +60🪙</span>
+                    </div>
+                    <div class="wheel-hub">ŞANS</div>
+                </div>
+                <p id="wheelResultText" class="text-sm font-extrabold text-amber-200 mb-3">Bugünkü ücretsiz çark hakkını çevir!</p>
+                <button id="spinWheelBtn" onclick="spinDailyWheel()" class="game-btn px-5 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-black text-sm">Çarkı Çevir!</button>
+            </div>
+            <div id="modalQuestsContainer" class="space-y-2"></div>
+        </div>
+    </div>
+    <div id="reportModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="max-w-md w-full bg-slate-900 border border-cyan-500/40 rounded-3xl p-6 shadow-2xl modal-enter">
+            <div class="flex items-center justify-between mb-4"><h3 class="text-xl font-black text-white">📊 Kaşif Karnesi</h3><button onclick="toggleModal('reportModal', false)" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-black text-slate-200">✕</button></div>
+            <div id="reportStatsGrid" class="grid grid-cols-2 gap-3 mb-5"></div>
+            <button id="resetProgressBtn" onclick="resetAllProgress()" class="w-full py-2.5 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs font-extrabold transition-all">Tüm İlerlemeyi Sıfırla</button>
+        </div>
+    </div>
+    <div id="levelCompleteModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="max-w-md w-full bg-slate-900 border border-emerald-400/40 rounded-3xl p-6 text-center shadow-2xl modal-enter">
+            <div id="completeStarsRow" class="flex justify-center gap-2 text-4xl mb-3">⭐⭐⭐</div>
+            <h3 id="completeTitle" class="text-2xl font-black text-white mb-1">Kademe Tamamlandı!</h3>
+            <p id="completeSubtitle" class="text-sm text-slate-300 mb-4"></p>
+            <div id="completeStatsSummary" class="grid grid-cols-3 gap-2 bg-slate-950/80 border border-slate-800 rounded-2xl p-3 mb-5 text-xs"></div>
+            <div class="flex gap-2.5">
+                <button onclick="restartCurrentLevel()" class="game-btn flex-1 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-extrabold text-sm">Tekrar Oyna</button>
+                <button id="nextLevelBtn" onclick="goToNextLevel()" class="game-btn flex-1 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-black text-sm">Sonraki Kademe →</button>
+            </div>
+        </div>
+    </div>
+    <div id="timeUpModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="max-w-sm w-full bg-slate-900 border border-rose-500/40 rounded-3xl p-6 text-center shadow-2xl modal-enter">
+            <div class="text-5xl mb-2">⏰</div>
+            <h3 class="text-2xl font-black text-white mb-1">Süre Doldu!</h3>
+            <p class="text-sm text-slate-300 mb-5">Hızlı Tur süren bitti. İstersen bölümü tekrar deneyebilir veya Klasik moda geçebilirsin.</p>
+            <div class="flex gap-2.5">
+                <button onclick="closeTimeUpAndClassic()" class="game-btn flex-1 py-3 rounded-2xl bg-slate-800 text-slate-200 font-extrabold text-sm">Klasik Mod</button>
+                <button onclick="retrySpeedLevel()" class="game-btn flex-1 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-black text-sm">Tekrar Dene</button>
+            </div>
+        </div>
+    </div>
+    <div id="chestRewardModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="max-w-sm w-full bg-slate-900 border border-amber-400/50 rounded-3xl p-6 text-center shadow-2xl modal-enter">
+            <div class="text-5xl mb-2">🎁</div>
+            <h3 class="text-xl font-black text-amber-300 mb-1">Hazine Sandığı Açıldı!</h3>
+            <p id="chestRewardText" class="text-sm text-slate-200 font-bold mb-5"></p>
+            <button onclick="toggleModal('chestRewardModal', false)" class="game-btn w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 font-black text-sm">Harika!</button>
+        </div>
+    </div>
+    <div id="exitModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="max-w-md w-full bg-slate-900 border border-indigo-500/40 rounded-3xl p-6 text-center shadow-2xl modal-enter">
+            <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center text-3xl">👋</div>
+            <h3 class="text-2xl font-black text-white mb-1">Oyundan Çıkış</h3>
+            <p class="text-xs sm:text-sm text-slate-300 mb-4">İlerlemen otomatik olarak kaydedildi. Ne yapmak istersin?</p>
+            <div class="grid grid-cols-3 gap-2 bg-slate-950/85 border border-slate-800 rounded-2xl p-3 mb-5 text-xs">
+                <div><div class="text-slate-400">Seviye</div><div id="exitSummaryLevel" class="font-black text-amber-400 text-sm">1/50</div></div>
+                <div><div class="text-slate-400">Puan</div><div id="exitSummaryScore" class="font-black text-emerald-400 text-sm">0</div></div>
+                <div><div class="text-slate-400">Altın</div><div id="exitSummaryGold" class="font-black text-yellow-300 text-sm">0</div></div>
+            </div>
+            <div class="space-y-2.5">
+                <button onclick="toggleModal('exitModal', false)" class="game-btn w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-black text-sm">Oyuna Dön</button>
+                <button onclick="returnToWelcomeScreen()" class="game-btn w-full py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-extrabold text-xs sm:text-sm">Ana Giriş Ekranına Dön</button>
+                <button onclick="closeGameCompletely()" class="game-btn w-full py-2.5 rounded-2xl bg-rose-600/25 hover:bg-rose-600/40 border border-rose-500/50 text-rose-200 font-black text-xs sm:text-sm">Oyunu Tamamen Kapat ✕</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        class SoundEngine {
+            constructor() { this.ctx = null; this.enabled = true; this.musicEnabled = false; this.musicTimer = null; this.noteIndex = 0; }
+            ensureContext() {
+                if (!this.ctx) { const AudioCtx = window.AudioContext || window.webkitAudioContext; if (AudioCtx) this.ctx = new AudioCtx(); }
+                if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+            }
+            playTone(freq, duration = 0.14, type = 'sine', volume = 0.08, delay = 0) {
+                if (!this.enabled) return;
+                try {
+                    this.ensureContext(); if (!this.ctx) return;
+                    const startAt = this.ctx.currentTime + delay;
+                    const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain();
+                    osc.type = type; osc.frequency.setValueAtTime(freq, startAt);
+                    gain.gain.setValueAtTime(0.0001, startAt);
+                    gain.gain.exponentialRampToValueAtTime(volume, startAt + 0.015);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+                    osc.connect(gain); gain.connect(this.ctx.destination);
+                    osc.start(startAt); osc.stop(startAt + duration + 0.02);
+                } catch (e) {}
+            }
+            flip() { this.playTone(420, 0.09, 'triangle', 0.07); }
+            match() { this.playTone(523.25, 0.12, 'sine', 0.09, 0); this.playTone(659.25, 0.14, 'sine', 0.09, 0.08); this.playTone(783.99, 0.18, 'triangle', 0.09, 0.16); }
+            wrong() { this.playTone(230, 0.14, 'sawtooth', 0.055, 0); this.playTone(175, 0.18, 'sawtooth', 0.055, 0.1); }
+            special() { [587.33, 783.99, 987.77, 1174.66].forEach((n, i) => this.playTone(n, 0.14, 'sine', 0.085, i * 0.065)); }
+            levelWin() { [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => this.playTone(n, 0.18, 'triangle', 0.1, i * 0.1)); }
+            setMusic(active) {
+                this.musicEnabled = active;
+                if (this.musicTimer) { clearInterval(this.musicTimer); this.musicTimer = null; }
+                if (active) {
+                    const pentatonic = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 440.0, 392.0];
+                    this.musicTimer = setInterval(() => {
+                        if (!this.musicEnabled || !this.enabled) return;
+                        const freq = pentatonic[this.noteIndex % pentatonic.length]; this.noteIndex++;
+                        this.playTone(freq, 0.24, 'sine', 0.025, 0);
+                    }, 460);
+                }
+            }
+        }
+        const sfx = new SoundEngine();
+        const AVATAR_CHOICES = ['🦁', '🐼', '🦊', '🦄', '🐸', '🐧', '🐨', '🐯', '🦉', '🚀', '🐉', '👑'];
+        const THEME_PACKS = [
+            { id: 'animals', name: 'Sevimli Hayvanlar', icons: ['🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼', '🐨', '🐯', '🦁', '🐮', '🐷', '🐸', '🐵', '🐔', '🐧', '🐦', '🐤', '🦆', '🦅', '🦉', '🦇', '🐺'] },
+            { id: 'space', name: 'Uzay Kaşifleri', icons: ['🚀', '🛸', '🪐', '🌙', '⭐', '☀️', '☄️', '🌍', '👾', '👨‍🚀', '🛰️', '🌌', '🔭', '⚡', '🔥', '❄️', '🌈', '💫', '🌞', '🌕', '🌠', '🛡️', '🧭', '💎'] },
+            { id: 'fruits', name: 'Meyve Bahçesi', icons: ['🍎', '🍐', '🍊', '🍋', '🍌', '🍉', '🍇', '🍓', '🫐', '🍈', '🍒', '🍑', '🥭', '🍍', '🥥', '🥝', '🍅', '🥑', '🌽', '🥕', '🥦', '🍄', '🥜', '🍯'] },
+            { id: 'ocean', name: 'Okyanus Derinliği', icons: ['🐙', '🦑', '🦐', '🦞', '🦀', '🐡', '🐠', '🐟', '🐬', '🐳', '🐋', '🦈', '🦭', '🐚', '🪸', '⚓', '🚤', '🌊', '🏝️', '🏖️', '🧊', '🐢', '🦢', '🦩'] },
+            { id: 'dino', name: 'Dinozorlar & Ejderhalar', shopId: 'pack_dino', nameTr: 'Dinozorlar & Ejderhalar', icons: ['🦖', '🦕', '🐉', '🐲', '🔥', '🌋', '🪨', '🦴', '🌿', '🦎', '🐊', '🦂', '🕷️', '🕸️', '⚔️', '🛡️', '👑', '💎', '🧭', '⚡', '🌪️', '🌙', '🦅', '🦇'] },
+            { id: 'cyber', name: 'Robotlar & Siber Dünya', shopId: 'pack_cyber', nameTr: 'Robotlar & Siber Dünya', icons: ['🤖', '👾', '🕹️', '🎮', '💻', '🔋', '⚡', '📡', '🛰️', '🛸', '🎛️', '💡', '🧲', '🧬', '⚙️', '🔐', '🚀', '🌌', '💎', '🔷', '🔶', '🔺', '🧿', '🎯'] }
+        ];
+        const SHOP_CATALOG = {
+            backs: [
+                { id: 'default', name: 'Klasik Safir', price: 0, preview: '🔷', cssClass: '' },
+                { id: 'dragon', name: 'Altın Ejderha', price: 120, preview: '🐉', cssClass: 'back-dragon' },
+                { id: 'galaxy', name: 'Derin Galaksi', price: 160, preview: '🌌', cssClass: 'back-galaxy' },
+                { id: 'emerald', name: 'Zümrüt Orman', price: 140, preview: '🌿', cssClass: 'back-emerald' },
+                { id: 'rainbow', name: 'Gökkuşağı Büyüsü', price: 220, preview: '🌈', cssClass: 'back-rainbow' }
+            ],
+            packs: [
+                { id: 'pack_dino', name: 'Dinozorlar & Ejderhalar', price: 180, preview: '🦖' },
+                { id: 'pack_cyber', name: 'Robotlar & Siber Dünya', price: 200, preview: '🤖' }
+            ],
+            bgThemes: [
+                { id: 'default', name: 'Gece Laciverti', price: 0, preview: '🌃', bodyClass: '' },
+                { id: 'space', name: 'Uzay İstasyonu', price: 150, preview: '🚀', bodyClass: 'bg-theme-space' },
+                { id: 'forest', name: 'Zümrüt Orman', price: 150, preview: '🌲', bodyClass: 'bg-theme-forest' },
+                { id: 'candy', name: 'Şeker Diyarı', price: 190, preview: '🍬', bodyClass: 'bg-theme-candy' },
+                { id: 'sunset', name: 'Gün Batımı', price: 170, preview: '🌅', bodyClass: 'bg-theme-sunset' }
+            ]
+        };
+        const BADGE_CATALOG = [
+            { id: 'first_step', title: 'İlk Adım', desc: '1. kademeyi tamamla', icon: '🌱' },
+            { id: 'speed_star', title: 'Hızlı Hafıza', desc: 'Bir kademeyi 3 yıldızla bitir', icon: '⚡' },
+            { id: 'combo_master', title: 'Kombo Ustası', desc: 'x3 veya üzeri kombo yakala', icon: '🔥' },
+            { id: 'treasure_hunter', title: 'Hazine Avcısı', desc: 'Hazine sandığını aç', icon: '🧰' },
+            { id: 'explorer_10', title: 'Kaşif', desc: '10. kademeye ulaş', icon: '🧭' },
+            { id: 'master_25', title: 'Usta Hafıza', desc: '25. kademeye ulaş', icon: '🧠' },
+            { id: 'star_collector', title: 'Yıldız Toplayıcı', desc: 'Toplam 30 yıldız topla', icon: '🌟' },
+            { id: 'legend_50', title: 'Efsane Şampiyon', desc: '50. kademeyi tamamla', icon: '👑' }
+        ];
+        const RIVAL_PLAYERS = [
+            { name: 'Zeynep Yıldız', avatar: '🦄', baseScore: 650 },
+            { name: 'Kaan Demir', avatar: '🚀', baseScore: 1850 },
+            { name: 'Elif Kaya', avatar: '🦉', baseScore: 3800 },
+            { name: 'Efe Arslan', avatar: '🐉', baseScore: 7200 },
+            { name: 'Atlas Şampiyon', avatar: '👑', baseScore: 13500 }
+        ];
+        function generate50Levels() {
+            const levels = [];
+            for (let lvl = 1; lvl <= 50; lvl++) {
+                let totalCards = 12; let cols = 4;
+                if (lvl >= 36) { totalCards = 25; cols = 5; }
+                else if (lvl >= 23) { totalCards = 20; cols = 5; }
+                else if (lvl >= 11) { totalCards = 16; cols = 4; }
+                const pairs = Math.floor(totalCards / 2);
+                const hasSpecialCards = lvl >= 11;
+                const targetMoves = pairs + Math.max(2, Math.floor(pairs * 0.65));
+                const speedSeconds = Math.max(35, pairs * 7 + 16);
+                const baseThemes = THEME_PACKS.slice(0, 4);
+                const themeObj = baseThemes[(lvl - 1) % baseThemes.length];
+                levels.push({ level: lvl, totalCards, cols, pairs, hasSpecialCards, targetMoves, speedSeconds, themeName: themeObj.name, themeIcons: themeObj.icons });
+            }
+            return levels;
+        }
+        const LEVELS = generate50Levels();
+        const STORAGE_KEY = 'eslestirme_50_kademe_v1';
+        function getTodayKey() { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }
+        function getYesterdayKey() { const d = new Date(); d.setDate(d.getDate() - 1); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }
+        const DEFAULT_STATE = {
+            playerName: '', playerAvatar: '🦁', loginStreak: 1, lastLoginDate: getTodayKey(), duelVsBot: true,
+            currentLevel: 1, maxUnlockedLevel: 1, score: 0, gold: 50, hints: 3, chestsOpened: 0, maxCombo: 1,
+            totalMatches: 0, playSeconds: 0, levelStars: {}, unlockedBadges: [],
+            ownedBacks: ['default'], selectedBack: 'default', ownedPacks: [], selectedPack: 'auto',
+            ownedBgThemes: ['default'], selectedBgTheme: 'default',
+            dailyDate: getTodayKey(), dailyWheelSpun: false, dailyMatches: 0, dailyThreeStars: 0, dailyQuestsClaimed: []
+        };
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return { ...DEFAULT_STATE, levelStars: {}, unlockedBadges: [] };
+                const parsed = JSON.parse(raw);
+                const merged = {
+                    ...DEFAULT_STATE, ...parsed,
+                    levelStars: parsed.levelStars || {},
+                    unlockedBadges: Array.isArray(parsed.unlockedBadges) ? parsed.unlockedBadges : [],
+                    ownedBacks: Array.isArray(parsed.ownedBacks) && parsed.ownedBacks.length ? parsed.ownedBacks : ['default'],
+                    ownedPacks: Array.isArray(parsed.ownedPacks) ? parsed.ownedPacks : [],
+                    ownedBgThemes: Array.isArray(parsed.ownedBgThemes) && parsed.ownedBgThemes.length ? parsed.ownedBgThemes : ['default'],
+                    dailyQuestsClaimed: Array.isArray(parsed.dailyQuestsClaimed) ? parsed.dailyQuestsClaimed : []
+                };
+                const today = getTodayKey();
+                if (merged.dailyDate !== today) {
+                    const yesterday = getYesterdayKey();
+                    merged.loginStreak = merged.lastLoginDate === yesterday ? (merged.loginStreak || 1) + 1 : 1;
+                    merged.lastLoginDate = today; merged.dailyDate = today;
+                    merged.dailyWheelSpun = false; merged.dailyMatches = 0; merged.dailyThreeStars = 0; merged.dailyQuestsClaimed = [];
+                } else if (!merged.loginStreak) { merged.loginStreak = 1; }
+                return merged;
+            } catch (e) { return { ...DEFAULT_STATE, levelStars: {}, unlockedBadges: [] }; }
+        }
+        let savedState = loadState();
+        function saveProgress() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(savedState)); } catch (e) {} }
+        let gameMode = 'classic'; let cards = []; let flippedCards = []; let matchedPairs = 0; let moves = 0; let combo = 1;
+        let isBoardLocked = false; let kbFocusIndex = 0; let duelTurn = 1; let duelScores = { 1: 0, 2: 0 };
+        let isBotThinking = false; let resetConfirmPending = false; let resetConfirmTimer = null;
+        let isWheelSpinning = false; let currentWheelAngle = 0; let speedTimeLeft = 60; let speedTimerInterval = null;
+        let freezeRemainingSec = 0; let freezeInterval = null; let playTimeInterval = null;
+        function shuffleArray(items) {
+            const arr = Array.isArray(items) ? [...items] : [];
+            for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+            return arr;
+        }
+        function spawnFloatingPop(text, x, y, colorClass = 'text-amber-300') {
+            const el = document.createElement('div'); el.className = `floating-pop ${colorClass}`; el.textContent = text;
+            el.style.left = `${x || window.innerWidth / 2}px`; el.style.top = `${y || window.innerHeight / 2}px`;
+            document.body.appendChild(el); setTimeout(() => el.remove(), 980);
+        }
+        function spawnConfettiBurst(originX, originY, count = 22) {
+            const colors = ['#f59e0b', '#10b981', '#ec4899', '#6366f1', '#38bdf8', '#facc15'];
+            const cx = originX || window.innerWidth / 2; const cy = originY || window.innerHeight / 2.4;
+            for (let i = 0; i < count; i++) {
+                const piece = document.createElement('div'); piece.className = 'confetti-piece';
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+                const dist = 55 + Math.random() * 115;
+                piece.style.left = `${cx}px`; piece.style.top = `${cy}px`; piece.style.backgroundColor = colors[i % colors.length];
+                piece.style.setProperty('--dx', `${(Math.cos(angle) * dist).toFixed(1)}px`);
+                piece.style.setProperty('--dy', `${(Math.sin(angle) * dist - 30).toFixed(1)}px`);
+                piece.style.setProperty('--rot', `${((Math.random() > 0.5 ? 1 : -1) * (180 + Math.random() * 320)).toFixed(0)}deg`);
+                document.body.appendChild(piece); setTimeout(() => piece.remove(), 980);
+            }
+        }
+        function toggleModal(modalId, show) {
+            const modal = document.getElementById(modalId); if (!modal) return;
+            if (show) {
+                modal.classList.remove('hidden');
+                if (modalId === 'shopModal') renderShopUI();
+                if (modalId === 'dailyModal') { resetWheelVisualIfNeeded(); renderDailyQuestsUI(); }
+                if (modalId === 'reportModal') {
+                    resetConfirmPending = false;
+                    const resetBtn = document.getElementById('resetProgressBtn');
+                    if (resetBtn) resetBtn.textContent = 'Tüm İlerlemeyi Sıfırla';
+                }
+            } else { modal.classList.add('hidden'); }
+        }
+        function applyEnvironmentVisuals() {
+            document.body.classList.remove('bg-theme-space', 'bg-theme-forest', 'bg-theme-candy', 'bg-theme-sunset');
+            const bgObj = SHOP_CATALOG.bgThemes.find(b => b.id === savedState.selectedBgTheme);
+            if (bgObj && bgObj.bodyClass) document.body.classList.add(bgObj.bodyClass);
+        }
+        function initWelcomeAvatarGrid() {
+            const grid = document.getElementById('avatarPickerGrid'); if (!grid) return;
+            grid.innerHTML = '';
+            AVATAR_CHOICES.forEach(av => {
+                const btn = document.createElement('button'); btn.type = 'button';
+                const selected = savedState.playerAvatar === av;
+                btn.className = `h-11 rounded-xl text-2xl flex items-center justify-center border transition-all ${selected ? 'bg-indigo-600 border-amber-300 scale-105 shadow-md' : 'bg-slate-950/70 border-slate-800 hover:border-indigo-400/60'}`;
+                btn.textContent = av; btn.onclick = () => { savedState.playerAvatar = av; initWelcomeAvatarGrid(); };
+                grid.appendChild(btn);
+            });
+        }
+        function openWelcomeModalForEdit() {
+            const input = document.getElementById('playerNameInput'); if (input) input.value = savedState.playerName || '';
+            document.getElementById('welcomeNameError').classList.add('hidden');
+            initWelcomeAvatarGrid(); toggleModal('welcomeModal', true);
+        }
+        function fillSuggestedPlayerName() {
+            const suggestions = ['Kaşif Mira', 'Yıldız Atlas', 'Hızlı Deniz', 'Bilge Defne', 'Cesur Aras', 'Neşeli Ela'];
+            const input = document.getElementById('playerNameInput'); if (!input) return;
+            const current = (input.value || '').trim();
+            const pool = suggestions.filter(n => n !== current);
+            input.value = pool[Math.floor(Math.random() * pool.length)] || 'Kaşif Mira';
+            document.getElementById('welcomeNameError').classList.add('hidden');
+        }
+        function submitWelcomeProfile() {
+            const input = document.getElementById('playerNameInput');
+            const nameVal = (input ? input.value : '').trim();
+            if (nameVal.length < 2) { document.getElementById('welcomeNameError').classList.remove('hidden'); return; }
+            savedState.playerName = nameVal; saveProgress(); toggleModal('welcomeModal', false);
+            updateSidebarAndAchievements(); updateHUD();
+        }
+        function unlockBadge(badgeId) {
+            if (!savedState.unlockedBadges.includes(badgeId)) {
+                savedState.unlockedBadges.push(badgeId);
+                const def = BADGE_CATALOG.find(b => b.id === badgeId);
+                if (def) spawnFloatingPop(`🏆 ${def.title}!`, window.innerWidth * 0.72, 120, 'text-emerald-300');
+                saveProgress(); updateSidebarAndAchievements();
+            }
+        }
+        function checkMilestoneBadges() {
+            if (savedState.maxUnlockedLevel >= 10) unlockBadge('explorer_10');
+            if (savedState.maxUnlockedLevel >= 25) unlockBadge('master_25');
+            if ((savedState.levelStars[50] || 0) >= 1) unlockBadge('legend_50');
+            const totalStars = Object.values(savedState.levelStars || {}).reduce((acc, s) => acc + (Number(s) || 0), 0);
+            if (totalStars >= 30) unlockBadge('star_collector');
+        }
+        function updateSidebarAndAchievements() {
+            document.getElementById('profileAvatarDisplay').textContent = savedState.playerAvatar || '🦁';
+            document.getElementById('profileNameDisplay').textContent = savedState.playerName || 'Misafir Oyuncu';
+            const streakEl = document.getElementById('streakBadgeDisplay');
+            if (streakEl) streakEl.textContent = `🔥 ${savedState.loginStreak || 1} Gün Seri`;
+            const totalStars = Object.values(savedState.levelStars || {}).reduce((acc, s) => acc + (Number(s) || 0), 0);
+            document.getElementById('totalStarsDisplay').textContent = totalStars;
+            document.getElementById('sidebarGold').textContent = savedState.gold;
+            document.getElementById('unlockedCountText').textContent = savedState.maxUnlockedLevel;
+            const pct = Math.max(2, Math.round((savedState.maxUnlockedLevel / 50) * 100));
+            document.getElementById('levelProgressPercent').textContent = `${pct}%`;
+            document.getElementById('levelProgressBar').style.width = `${pct}%`;
+            const chestGold = Math.min(100, savedState.gold);
+            const chestBtn = document.getElementById('treasureChestBtn');
+            const chestStatus = document.getElementById('chestStatusText');
+            document.getElementById('chestProgressLabel').textContent = `${chestGold}/100`;
+            document.getElementById('chestProgressBar').style.width = `${chestGold}%`;
+            if (savedState.gold >= 100) {
+                chestBtn.disabled = false; chestBtn.textContent = '🧰'; chestBtn.classList.add('chest-ready');
+                chestStatus.textContent = 'Hazır! Tıkla ve sürpriz ödülü kap!'; chestStatus.className = 'text-[11px] text-amber-300 font-extrabold';
+            } else {
+                chestBtn.disabled = true; chestBtn.classList.remove('chest-ready');
+                chestStatus.textContent = `${100 - savedState.gold} altın daha biriktir`; chestStatus.className = 'text-[11px] text-slate-400 font-semibold';
+            }
+            const badgesContainer = document.getElementById('badgesListContainer');
+            badgesContainer.innerHTML = '';
+            document.getElementById('badgeCountLabel').textContent = `${savedState.unlockedBadges.length}/${BADGE_CATALOG.length} Rozet`;
+            BADGE_CATALOG.forEach(b => {
+                const unlocked = savedState.unlockedBadges.includes(b.id);
+                const row = document.createElement('div');
+                row.className = `px-3 py-2 rounded-xl border flex items-center justify-between gap-2 transition-all ${unlocked ? 'bg-emerald-950/50 border-emerald-500/40 text-white' : 'bg-slate-950/60 border-slate-800/90 text-slate-400 opacity-75'}`;
+                row.innerHTML = `<div class="flex items-center gap-2.5 min-w-0"><span class="text-xl shrink-0">${unlocked ? b.icon : '🔒'}</span><div class="min-w-0"><div class="text-xs font-black truncate ${unlocked ? 'text-emerald-200' : 'text-slate-300'}">${b.title}</div><div class="text-[10px] text-slate-400 truncate">${b.desc}</div></div></div><span class="text-[10px] font-black px-2 py-0.5 rounded-full shrink-0 ${unlocked ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-500'}">${unlocked ? 'Açık' : 'Kilitli'}</span>`;
+                badgesContainer.appendChild(row);
+            });
+            renderDailyQuestsUI(); renderLeaderboardUI();
+        }
+        function renderLeaderboardUI() {
+            const lbEl = document.getElementById('sidebarLeaderboardList'); if (!lbEl) return;
+            const playerEntry = { name: (savedState.playerName || 'Sen') + ' (Sen)', avatar: savedState.playerAvatar || '🦁', score: savedState.score || 0, isPlayer: true };
+            const entries = [...RIVAL_PLAYERS.map(r => ({ ...r, isPlayer: false })), playerEntry].sort((a, b) => b.score - a.score);
+            lbEl.innerHTML = '';
+            entries.forEach((entry, idx) => {
+                const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+                const row = document.createElement('div');
+                row.className = `px-2.5 py-1.5 rounded-xl border flex items-center justify-between text-xs ${entry.isPlayer ? 'bg-emerald-500/20 border-emerald-400/60 text-white font-black shadow-sm' : 'bg-slate-950/65 border-slate-800/90 text-slate-300 font-bold'}`;
+                row.innerHTML = `<div class="flex items-center gap-2 min-w-0"><span class="shrink-0">${medal}</span><span class="text-base shrink-0">${entry.avatar}</span><span class="truncate">${entry.name}</span></div><span class="shrink-0 ml-2">${(Number(entry.score) || 0).toLocaleString('tr-TR')}</span>`;
+                lbEl.appendChild(row);
+            });
+        }
+        function openTreasureChest() {
+            if (savedState.gold < 100) return;
+            savedState.gold -= 100; savedState.chestsOpened += 1; unlockBadge('treasure_hunter'); sfx.special();
+            const roll = Math.random(); let rewardText = '';
+            if (roll < 0.45) { savedState.gold += 45; rewardText = `Sandıktan +45 Altın çıktı!`; }
+            else if (roll < 0.8) { savedState.hints += 2; rewardText = `Sandıktan +2 Ekstra İpucu (💡) çıktı!`; }
+            else { savedState.score += 350; savedState.hints += 1; rewardText = `Efsanevi Sandık! +350 Puan ve +1 İpucu kazandın!`; }
+            saveProgress(); updateSidebarAndAchievements(); updateHUD();
+            document.getElementById('chestRewardText').textContent = rewardText; toggleModal('chestRewardModal', true);
+        }
+        function getDailyQuests() {
+            return [
+                { id: 'q_match_15', title: '15 Çift Eşleştir', current: savedState.dailyMatches || 0, target: 15, rewardGold: 30 },
+                { id: 'q_star3_2', title: '2 Kademeyi 3 Yıldızla Bitir', current: savedState.dailyThreeStars || 0, target: 2, rewardGold: 45 }
+            ];
+        }
+        function renderDailyQuestsUI() {
+            const sideList = document.getElementById('sidebarQuestsList'); const modalList = document.getElementById('modalQuestsContainer');
+            const alertDot = document.getElementById('dailyAlertDot'); const quests = getDailyQuests();
+            const hasClaimableQuest = quests.some(q => q.current >= q.target && !savedState.dailyQuestsClaimed.includes(q.id));
+            if (alertDot) alertDot.classList.toggle('hidden', !(!savedState.dailyWheelSpun || hasClaimableQuest));
+            const spinBtn = document.getElementById('spinWheelBtn'); const wheelText = document.getElementById('wheelResultText');
+            if (spinBtn && wheelText) {
+                spinBtn.disabled = !!savedState.dailyWheelSpun;
+                wheelText.textContent = savedState.dailyWheelSpun ? 'Bugünkü çark hakkını kullandın. Yarın tekrar gel!' : 'Bugünkü ücretsiz şans çarkını çevir!';
+            }
+            if (sideList) sideList.innerHTML = ''; if (modalList) modalList.innerHTML = '';
+            quests.forEach(q => {
+                const done = q.current >= q.target; const claimed = savedState.dailyQuestsClaimed.includes(q.id); const clamped = Math.min(q.current, q.target);
+                if (sideList) {
+                    const sRow = document.createElement('div');
+                    sRow.className = 'px-2.5 py-1.5 rounded-xl bg-slate-950/70 border border-slate-800 flex items-center justify-between text-xs';
+                    sRow.innerHTML = `<span class="font-bold text-slate-200 truncate">${q.title}</span><span class="font-black ${claimed ? 'text-emerald-400' : done ? 'text-amber-300' : 'text-slate-400'}">${claimed ? '✓ Alındı' : `${clamped}/${q.target} (+${q.rewardGold}🪙)`}</span>`;
+                    sideList.appendChild(sRow);
+                }
+                if (modalList) {
+                    const mRow = document.createElement('div');
+                    mRow.className = 'p-3 rounded-2xl bg-slate-950/80 border border-slate-800 flex items-center justify-between gap-3';
+                    const btnHtml = claimed ? `<span class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 text-xs font-black">Alındı</span>` : done ? `<button onclick="claimDailyQuest('${q.id}', ${q.rewardGold})" class="game-btn px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-black">+${q.rewardGold} 🪙 Al</button>` : `<span class="text-xs font-extrabold text-slate-400">${clamped}/${q.target}</span>`;
+                    mRow.innerHTML = `<div><div class="text-sm font-black text-white">${q.title}</div><div class="text-xs text-amber-300 font-bold">+${q.rewardGold} Altın Ödül</div></div>${btnHtml}`;
+                    modalList.appendChild(mRow);
+                }
+            });
+        }
+        function claimDailyQuest(questId, rewardGold) {
+            if (savedState.dailyQuestsClaimed.includes(questId)) return;
+            const quest = getDailyQuests().find(q => q.id === questId);
+            if (!quest || quest.current < quest.target) return;
+            savedState.dailyQuestsClaimed.push(questId); savedState.gold += rewardGold; saveProgress(); sfx.match();
+            spawnFloatingPop(`+${rewardGold} 🪙 Görev Ödülü!`, window.innerWidth / 2, window.innerHeight / 2, 'text-amber-300');
+            updateSidebarAndAchievements(); updateHUD();
+        }
+        function resetWheelVisualIfNeeded() {
+            const wheelEl = document.getElementById('fortuneWheelDisc'); if (!wheelEl) return;
+            if (!savedState.dailyWheelSpun && !isWheelSpinning && currentWheelAngle !== 0) {
+                currentWheelAngle = 0; wheelEl.style.transition = 'none'; wheelEl.style.transform = 'rotate(0deg)';
+                void wheelEl.offsetWidth; wheelEl.style.transition = 'transform 3.8s cubic-bezier(0.14, 0.88, 0.22, 1)';
+            }
+        }
+        function spinDailyWheel() {
+            if (savedState.dailyWheelSpun || isWheelSpinning) return;
+            isWheelSpinning = true; savedState.dailyWheelSpun = true; sfx.special();
+            const spinBtn = document.getElementById('spinWheelBtn'); const wheelEl = document.getElementById('fortuneWheelDisc'); const wheelText = document.getElementById('wheelResultText');
+            if (spinBtn) spinBtn.disabled = true; if (wheelText) wheelText.textContent = 'Çark dönüyor...';
+            const prizes = [
+                { sliceCenter: 45, label: '+40 Altın kazandın!', action: () => { savedState.gold += 40; } },
+                { sliceCenter: 135, label: '+2 İpucu hakkı kazandın!', action: () => { savedState.hints += 2; } },
+                { sliceCenter: 225, label: '+250 Puan ve +25 Altın kazandın!', action: () => { savedState.score += 250; savedState.gold += 25; } },
+                { sliceCenter: 315, label: 'Süper Şans! +60 Altın ve +1 İpucu!', action: () => { savedState.gold += 60; savedState.hints += 1; } }
+            ];
+            const prize = prizes[Math.floor(Math.random() * prizes.length)];
+            const extraTurns = 5 * 360; const jitter = (Math.random() - 0.5) * 36;
+            const normalizedCurrent = ((currentWheelAngle % 360) + 360) % 360;
+            const targetInCycle = (((360 - prize.sliceCenter + jitter) % 360) + 360) % 360;
+            const deltaToTarget = (targetInCycle - normalizedCurrent + 360) % 360;
+            currentWheelAngle = currentWheelAngle + extraTurns + deltaToTarget;
+            if (wheelEl) { wheelEl.style.transition = 'transform 3.8s cubic-bezier(0.14, 0.88, 0.22, 1)'; wheelEl.style.transform = `rotate(${currentWheelAngle.toFixed(1)}deg)`; }
+            setTimeout(() => {
+                prize.action(); saveProgress(); isWheelSpinning = false;
+                if (wheelText) wheelText.textContent = prize.label;
+                spawnConfettiBurst(window.innerWidth / 2, window.innerHeight / 2, 26);
+                updateSidebarAndAchievements(); updateHUD();
+            }, 3850);
+        }
+        function renderShopUI() {
+            document.getElementById('shopGoldDisplay').textContent = savedState.gold;
+            const container = document.getElementById('shopItemsContainer'); if (!container) return;
+            container.innerHTML = '';
+            const backsSection = document.createElement('div');
+            backsSection.innerHTML = `<h4 class="text-xs font-black uppercase tracking-wider text-indigo-300 mb-2.5">Kart Arka Yüz Desenleri</h4>`;
+            const backsGrid = document.createElement('div'); backsGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2.5';
+            SHOP_CATALOG.backs.forEach(item => {
+                const owned = savedState.ownedBacks.includes(item.id); const active = savedState.selectedBack === item.id;
+                const card = document.createElement('div');
+                card.className = `p-3 rounded-2xl border flex items-center justify-between ${active ? 'bg-indigo-950/80 border-indigo-400' : 'bg-slate-950/75 border-slate-800'}`;
+                card.innerHTML = `<div class="flex items-center gap-2.5"><span class="text-2xl">${item.preview}</span><div><div class="text-xs font-black text-white">${item.name}</div><div class="text-[11px] text-amber-300 font-bold">${owned ? 'Sahipsin' : `${item.price} 🪙`}</div></div></div>`;
+                const btn = document.createElement('button');
+                btn.className = `px-3 py-1.5 rounded-xl text-xs font-black ${active ? 'bg-emerald-500/20 text-emerald-300' : owned ? 'bg-indigo-600 hover:bg-indigo-500 text-white' : savedState.gold >= item.price ? 'bg-amber-400 hover:bg-amber-300 text-slate-950' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}`;
+                btn.textContent = active ? 'Aktif' : owned ? 'Seç' : 'Satın Al';
+                btn.onclick = () => {
+                    if (active) return;
+                    if (owned) { savedState.selectedBack = item.id; sfx.flip(); }
+                    else if (savedState.gold >= item.price) { savedState.gold -= item.price; savedState.ownedBacks.push(item.id); savedState.selectedBack = item.id; sfx.match(); }
+                    else return;
+                    saveProgress(); updateSidebarAndAchievements(); renderShopUI(); renderBoard();
+                };
+                card.appendChild(btn); backsGrid.appendChild(card);
+            });
+            backsSection.appendChild(backsGrid); container.appendChild(backsSection);
+            const packsSection = document.createElement('div');
+            packsSection.innerHTML = `<h4 class="text-xs font-black uppercase tracking-wider text-purple-300 mb-2.5">Özel Karakter Paketleri</h4>`;
+            const packsGrid = document.createElement('div'); packsGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2.5';
+            const autoCard = document.createElement('div');
+            autoCard.className = `p-3 rounded-2xl border flex items-center justify-between ${savedState.selectedPack === 'auto' ? 'bg-indigo-950/80 border-indigo-400' : 'bg-slate-950/75 border-slate-800'}`;
+            autoCard.innerHTML = `<div class="flex items-center gap-2.5"><span class="text-2xl">🎲</span><div><div class="text-xs font-black text-white">Otomatik Kademe Teması</div><div class="text-[11px] text-slate-400 font-semibold">Her kademeye uygun</div></div></div>`;
+            const autoBtn = document.createElement('button');
+            autoBtn.className = `px-3 py-1.5 rounded-xl text-xs font-black ${savedState.selectedPack === 'auto' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-indigo-600 text-white'}`;
+            autoBtn.textContent = savedState.selectedPack === 'auto' ? 'Aktif' : 'Seç';
+            autoBtn.onclick = () => { savedState.selectedPack = 'auto'; saveProgress(); renderShopUI(); startLevel(savedState.currentLevel); };
+            autoCard.appendChild(autoBtn); packsGrid.appendChild(autoCard);
+            SHOP_CATALOG.packs.forEach(pk => {
+                const owned = savedState.ownedPacks.includes(pk.id); const active = savedState.selectedPack === pk.id;
+                const card = document.createElement('div');
+                card.className = `p-3 rounded-2xl border flex items-center justify-between ${active ? 'bg-indigo-950/80 border-indigo-400' : 'bg-slate-950/75 border-slate-800'}`;
+                card.innerHTML = `<div class="flex items-center gap-2.5"><span class="text-2xl">${pk.preview}</span><div><div class="text-xs font-black text-white">${pk.name}</div><div class="text-[11px] text-amber-300 font-bold">${owned ? 'Sahipsin' : `${pk.price} 🪙`}</div></div></div>`;
+                const btn = document.createElement('button');
+                btn.className = `px-3 py-1.5 rounded-xl text-xs font-black ${active ? 'bg-emerald-500/20 text-emerald-300' : owned ? 'bg-indigo-600 hover:bg-indigo-500 text-white' : savedState.gold >= pk.price ? 'bg-amber-400 hover:bg-amber-300 text-slate-950' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}`;
+                btn.textContent = active ? 'Aktif' : owned ? 'Seç' : 'Satın Al';
+                btn.onclick = () => {
+                    if (active) return;
+                    if (owned) { savedState.selectedPack = pk.id; sfx.flip(); }
+                    else if (savedState.gold >= pk.price) { savedState.gold -= pk.price; savedState.ownedPacks.push(pk.id); savedState.selectedPack = pk.id; sfx.match(); }
+                    else return;
+                    saveProgress(); updateSidebarAndAchievements(); updateHUD(); renderShopUI(); startLevel(savedState.currentLevel);
+                };
+                card.appendChild(btn); packsGrid.appendChild(card);
+            });
+            packsSection.appendChild(packsGrid); container.appendChild(packsSection);
+            const bgSection = document.createElement('div');
+            bgSection.innerHTML = `<h4 class="text-xs font-black uppercase tracking-wider text-emerald-300 mb-2.5">Arka Plan Ortam Temaları</h4>`;
+            const bgGrid = document.createElement('div'); bgGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2.5';
+            SHOP_CATALOG.bgThemes.forEach(bg => {
+                const owned = savedState.ownedBgThemes.includes(bg.id); const active = savedState.selectedBgTheme === bg.id;
+                const card = document.createElement('div');
+                card.className = `p-3 rounded-2xl border flex items-center justify-between ${active ? 'bg-indigo-950/80 border-indigo-400' : 'bg-slate-950/75 border-slate-800'}`;
+                card.innerHTML = `<div class="flex items-center gap-2.5"><span class="text-2xl">${bg.preview}</span><div><div class="text-xs font-black text-white">${bg.name}</div><div class="text-[11px] text-amber-300 font-bold">${owned ? 'Sahipsin' : `${bg.price} 🪙`}</div></div></div>`;
+                const btn = document.createElement('button');
+                btn.className = `px-3 py-1.5 rounded-xl text-xs font-black ${active ? 'bg-emerald-500/20 text-emerald-300' : owned ? 'bg-indigo-600 hover:bg-indigo-500 text-white' : savedState.gold >= bg.price ? 'bg-amber-400 hover:bg-amber-300 text-slate-950' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}`;
+                btn.textContent = active ? 'Aktif' : owned ? 'Seç' : 'Satın Al';
+                btn.onclick = () => {
+                    if (active) return;
+                    if (owned) { savedState.selectedBgTheme = bg.id; sfx.flip(); }
+                    else if (savedState.gold >= bg.price) { savedState.gold -= bg.price; savedState.ownedBgThemes.push(bg.id); savedState.selectedBgTheme = bg.id; sfx.match(); }
+                    else return;
+                    saveProgress(); applyEnvironmentVisuals(); updateSidebarAndAchievements(); renderShopUI();
+                };
+                card.appendChild(btn); bgGrid.appendChild(card);
+            });
+            bgSection.appendChild(bgGrid); container.appendChild(bgSection);
+        }
+        function getActiveThemeForLevel(levelConfig) {
+            if (savedState.selectedPack && savedState.selectedPack !== 'auto') {
+                const customPack = THEME_PACKS.find(p => p.shopId === savedState.selectedPack);
+                if (customPack) return { name: customPack.nameTr || customPack.name, icons: customPack.icons };
+            }
+            return { name: levelConfig.themeName, icons: levelConfig.themeIcons };
+        }
+        function clearAllTimers() {
+            isBotThinking = false;
+            if (speedTimerInterval) { clearInterval(speedTimerInterval); speedTimerInterval = null; }
+            if (freezeInterval) { clearInterval(freezeInterval); freezeInterval = null; }
+        }
+        function startLevel(levelNum) {
+            clearAllTimers();
+            const safeLevel = Math.max(1, Math.min(50, levelNum));
+            savedState.currentLevel = safeLevel; saveProgress();
+            const config = LEVELS[safeLevel - 1]; const activeTheme = getActiveThemeForLevel(config);
+            flippedCards = []; matchedPairs = 0; moves = 0; combo = 1; isBoardLocked = false; kbFocusIndex = 0;
+            freezeRemainingSec = 0; duelTurn = 1; duelScores = { 1: 0, 2: 0 }; speedTimeLeft = config.speedSeconds;
+            const chosenIcons = shuffleArray(activeTheme.icons).slice(0, config.pairs);
+            const deck = [];
+            chosenIcons.forEach((icon, pairIdx) => {
+                deck.push({ id: `c_${pairIdx}_a`, pairId: pairIdx, icon, specialType: null, isFlipped: false, isMatched: false });
+                deck.push({ id: `c_${pairIdx}_b`, pairId: pairIdx, icon, specialType: null, isFlipped: false, isMatched: false });
+            });
+            if (config.totalCards - deck.length >= 1) {
+                deck.push({ id: `c_joker_${safeLevel}`, pairId: 'joker_single', icon: '🌟', specialType: 'gold_joker', isFlipped: false, isMatched: false });
+            }
+            if (config.hasSpecialCards && deck.length >= 14) {
+                const freezePairIdx = config.pairs - 1;
+                deck.forEach(item => { if (item.pairId === freezePairIdx) { item.icon = '❄️'; item.specialType = 'time_freeze'; } });
+            }
+            cards = shuffleArray(deck); renderBoard(); updateHUD(); updateSidebarAndAchievements();
+            isBoardLocked = true;
+            cards.forEach((_, idx) => { const scene = document.querySelector(`[data-card-index="${idx}"]`); if (scene) scene.classList.add('is-flipped'); });
+            setStatusBanner(`👀 Kartları aklında tut! ${config.totalCards} kartlı kademe başlıyor...`, 'preview');
+            setTimeout(() => {
+                cards.forEach((c, idx) => { if (!c.isMatched) { const scene = document.querySelector(`[data-card-index="${idx}"]`); if (scene) scene.classList.remove('is-flipped'); } });
+                isBoardLocked = false; updateRemainingMovesBanner();
+                if (gameMode === 'speed') startSpeedTimer();
+            }, 1100);
+        }
+        function startSpeedTimer() {
+            if (speedTimerInterval) clearInterval(speedTimerInterval);
+            speedTimerInterval = setInterval(() => {
+                if (freezeRemainingSec > 0) { freezeRemainingSec -= 1; updateHUD(); return; }
+                speedTimeLeft -= 1; updateHUD();
+                if (speedTimeLeft <= 0) { clearAllTimers(); isBoardLocked = true; toggleModal('timeUpModal', true); }
+            }, 1000);
+        }
+        function renderBoard() {
+            const board = document.getElementById('gameBoard'); const config = LEVELS[savedState.currentLevel - 1];
+            const activeTheme = getActiveThemeForLevel(config);
+            const backObj = SHOP_CATALOG.backs.find(b => b.id === savedState.selectedBack);
+            const backClass = backObj ? backObj.cssClass : '';
+            board.className = `grid gap-2.5 sm:gap-3.5 mx-auto py-1 ${config.cols === 3 ? 'grid-cols-3 max-w-lg' : config.cols === 5 ? 'grid-cols-5 max-w-2xl' : 'grid-cols-4 max-w-2xl'}`;
+            board.innerHTML = '';
+            document.getElementById('levelBadgeTop').textContent = `Seviye ${config.level} / 50`;
+            document.getElementById('levelThemeSubtitle').textContent = `${config.totalCards} Kart (${config.cols}×${Math.ceil(config.totalCards / config.cols)}) • ${activeTheme.name}`;
+            document.getElementById('specialLegendTag').classList.toggle('hidden', !config.hasSpecialCards);
+            cards.forEach((card, idx) => {
+                const scene = document.createElement('div');
+                scene.className = `card-scene ${idx === kbFocusIndex ? 'kb-focused' : ''}`;
+                scene.dataset.cardIndex = idx; scene.onclick = (e) => handleCardClick(idx, e);
+                const specialFrontClass = card.specialType === 'gold_joker' ? 'special-joker' : card.specialType === 'time_freeze' ? 'special-freeze' : '';
+                scene.innerHTML = `<div class="card-inner"><div class="card-face card-back ${backClass}"><span class="card-back-emblem">✦</span></div><div class="card-face card-front ${specialFrontClass}"><span class="card-char">${card.icon}</span></div></div>`;
+                board.appendChild(scene);
+            });
+        }
+        function updateRemainingMovesBanner() {
+            const config = LEVELS[savedState.currentLevel - 1]; const rem = config.targetMoves - moves;
+            const remEl = document.getElementById('hudRemainingMoves'); const remBox = document.getElementById('remainingMovesBox');
+            if (rem >= 3) { remEl.textContent = `${rem} hak`; remEl.className = 'text-base sm:text-lg font-black text-emerald-300'; remBox.className = 'bg-emerald-950/60 border border-emerald-500/40 rounded-2xl px-3 py-2'; }
+            else if (rem > 0) { remEl.textContent = `Son ${rem} hamle!`; remEl.className = 'text-base sm:text-lg font-black text-amber-300'; remBox.className = 'bg-amber-950/60 border border-amber-500/40 rounded-2xl px-3 py-2'; }
+            else if (rem === 0) { remEl.textContent = `0 kaldı (3★ sınır)`; remEl.className = 'text-base sm:text-lg font-black text-orange-300'; remBox.className = 'bg-orange-950/60 border border-orange-500/40 rounded-2xl px-3 py-2'; }
+            else { remEl.textContent = `${Math.abs(rem)} hamle aşıldı`; remEl.className = 'text-base sm:text-lg font-black text-rose-300'; remBox.className = 'bg-rose-950/60 border border-rose-500/40 rounded-2xl px-3 py-2'; }
+            if (gameMode === 'duel') {
+                const isBot = !!savedState.duelVsBot;
+                const turnLabel = duelTurn === 1 ? (savedState.playerName || '1. Oyuncu') : (isBot ? 'Akıllı Bot' : '2. Oyuncu');
+                setStatusBanner(`👥 2 Kişilik Kapışma: Sıra ${turnLabel} oyuncusunda!`, 'duel');
+            } else if (config.totalCards === 25) {
+                const jokerNote = ' (12 çift + 1 🌟 Altın Joker)';
+                if (rem >= 0) setStatusBanner(`25 Kart${jokerNote} • 3 yıldız hedefi ${config.targetMoves} hamle — Kalan hak: ${rem}`, 'normal');
+                else setStatusBanner(`25 Kart${jokerNote} • 3 yıldız hedefi ${Math.abs(rem)} hamle aşıldı, bölümü tamamlayabilirsin!`, 'warn');
+            } else if (rem >= 0) setStatusBanner(`3 yıldız hedefi ${config.targetMoves} hamle — Kalan 3 yıldız hamlesi: ${rem}`, 'normal');
+            else setStatusBanner(`3 yıldız hamle hedefi ${Math.abs(rem)} hamle aşıldı, bölümü bitirip yıldız kazanabilirsin!`, 'warn');
+        }
+        function setStatusBanner(text, tone = 'normal') {
+            const banner = document.getElementById('statusBanner'); const label = document.getElementById('statusBannerText');
+            if (!banner || !label) return; label.textContent = text;
+            if (tone === 'warn') banner.className = 'mb-3.5 px-3.5 py-2 rounded-2xl bg-rose-950/65 border border-rose-500/40 text-xs sm:text-sm font-bold text-rose-200 flex items-center justify-between gap-2';
+            else if (tone === 'duel') banner.className = 'mb-3.5 px-3.5 py-2 rounded-2xl bg-pink-950/65 border border-pink-500/40 text-xs sm:text-sm font-bold text-pink-200 flex items-center justify-between gap-2';
+            else banner.className = 'mb-3.5 px-3.5 py-2 rounded-2xl bg-indigo-950/65 border border-indigo-500/35 text-xs sm:text-sm font-bold text-indigo-200 flex items-center justify-between gap-2';
+        }
+        function updateHUD() {
+            const config = LEVELS[savedState.currentLevel - 1];
+            document.getElementById('hudScore').textContent = (savedState.score || 0).toLocaleString('tr-TR');
+            document.getElementById('hudMoves').textContent = `${moves} / ${config.targetMoves}`;
+            document.getElementById('hudPairs').textContent = `${matchedPairs} / ${config.pairs}`;
+            document.getElementById('hintCountBadge').textContent = savedState.hints;
+            document.getElementById('sidebarGold').textContent = savedState.gold;
+            const turnLockedByBot = gameMode === 'duel' && duelTurn === 2 && savedState.duelVsBot && isBotThinking;
+            document.getElementById('hintBtn').disabled = savedState.hints <= 0 || isBoardLocked || turnLockedByBot;
+            document.getElementById('buyHintBtn').disabled = savedState.gold < 35;
+            document.getElementById('xrayBtn').disabled = savedState.gold < 45 || isBoardLocked || turnLockedByBot;
+            document.getElementById('magnetBtn').disabled = savedState.gold < 40 || isBoardLocked || turnLockedByBot;
+            document.getElementById('modeBtnClassic').className = `px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all ${gameMode === 'classic' ? 'bg-indigo-600 text-white shadow' : 'text-slate-300 hover:text-white'}`;
+            document.getElementById('modeBtnSpeed').className = `px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all ${gameMode === 'speed' ? 'bg-amber-500 text-slate-950 shadow' : 'text-slate-300 hover:text-white'}`;
+            document.getElementById('modeBtnDuel').className = `px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all ${gameMode === 'duel' ? 'bg-pink-600 text-white shadow' : 'text-slate-300 hover:text-white'}`;
+            const lbl = document.getElementById('hudTimeOrComboLabel'); const val = document.getElementById('hudTimeOrComboValue');
+            if (gameMode === 'speed') {
+                lbl.textContent = freezeRemainingSec > 0 ? `❄️ Dondu (${freezeRemainingSec}s)` : 'Kalan Süre';
+                val.textContent = `${speedTimeLeft} sn`;
+                val.className = `text-base sm:text-lg font-black ${freezeRemainingSec > 0 ? 'text-sky-300' : speedTimeLeft <= 10 ? 'text-rose-400 animate-pulse' : 'text-amber-300'}`;
+            } else { lbl.textContent = 'Kombo'; val.textContent = `x${combo}`; val.className = 'text-base sm:text-lg font-black text-pink-400'; }
+            const duelBar = document.getElementById('duelScoreboard');
+            if (gameMode === 'duel') {
+                duelBar.classList.remove('hidden'); duelBar.classList.add('grid');
+                document.getElementById('duelP1Name').textContent = savedState.playerName || '1. Oyuncu';
+                document.getElementById('duelP1Avatar').textContent = savedState.playerAvatar || '🦁';
+                document.getElementById('duelP1Score').textContent = duelScores[1]; document.getElementById('duelP2Score').textContent = duelScores[2];
+                const p1Card = document.getElementById('duelP1Card'); const p2Card = document.getElementById('duelP2Card');
+                const isBot = !!savedState.duelVsBot;
+                document.getElementById('duelP2Name').textContent = isBot ? 'Akıllı Bot' : '2. Oyuncu';
+                document.getElementById('duelP2Avatar').textContent = isBot ? '🤖' : '🦊';
+                const oppBtn = document.getElementById('duelOpponentToggleBtn');
+                if (oppBtn) oppBtn.textContent = isBot ? '👥 Arkadaş' : '🤖 Bot';
+                if (duelTurn === 1) {
+                    p1Card.className = 'p-2.5 rounded-2xl border-2 border-amber-400 bg-indigo-950/90 flex items-center justify-between transition-all shadow-md';
+                    document.getElementById('duelP1TurnTag').textContent = '● SIRA SENDE'; document.getElementById('duelP1TurnTag').className = 'text-[10px] font-black text-amber-300';
+                    p2Card.className = 'p-2.5 rounded-2xl border-2 border-slate-700 bg-slate-900/80 flex items-center justify-between transition-all opacity-70';
+                    document.getElementById('duelP2TurnTag').textContent = isBot ? 'Bot Bekliyor' : 'Bekliyor'; document.getElementById('duelP2TurnTag').className = 'text-[10px] font-bold text-slate-400';
+                } else {
+                    p2Card.className = 'p-2.5 rounded-2xl border-2 border-pink-400 bg-pink-950/80 flex items-center justify-between transition-all shadow-md';
+                    document.getElementById('duelP2TurnTag').textContent = isBot ? '🤖 BOT DÜŞÜNÜYOR...' : '● SIRA SENDE'; document.getElementById('duelP2TurnTag').className = 'text-[10px] font-black text-pink-300';
+                    p1Card.className = 'p-2.5 rounded-2xl border-2 border-slate-700 bg-slate-900/80 flex items-center justify-between transition-all opacity-70';
+                    document.getElementById('duelP1TurnTag').textContent = 'Bekliyor'; document.getElementById('duelP1TurnTag').className = 'text-[10px] font-bold text-slate-400';
+                }
+            } else { duelBar.classList.add('hidden'); duelBar.classList.remove('grid'); }
+            updateRemainingMovesBanner();
+        }
+        function handleCardClick(index, event = null) {
+            if (isBoardLocked || isBotThinking) return;
+            if (gameMode === 'duel' && duelTurn === 2 && savedState.duelVsBot) return;
+            const card = cards[index]; if (!card || card.isFlipped || card.isMatched) return;
+            kbFocusIndex = index;
+            document.querySelectorAll('.card-scene').forEach((el, i) => el.classList.toggle('kb-focused', i === index));
+            const scene = document.querySelector(`[data-card-index="${index}"]`);
+            card.isFlipped = true; if (scene) scene.classList.add('is-flipped'); sfx.flip();
+            const rect = scene ? scene.getBoundingClientRect() : null;
+            const px = event && event.clientX ? event.clientX : rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+            const py = event && event.clientY ? event.clientY : rect ? rect.top + rect.height / 2 : window.innerHeight / 2;
+            if (card.specialType === 'gold_joker') {
+                card.isMatched = true; if (scene) scene.classList.add('is-matched'); sfx.special();
+                savedState.gold += 25; savedState.score += 200;
+                if (gameMode === 'duel') duelScores[duelTurn] += 2;
+                spawnFloatingPop('🌟 +25 Altın Joker!', px, py, 'text-amber-300');
+                spawnConfettiBurst(px, py, 16); saveProgress(); updateHUD(); checkBoardCompletion(); return;
+            }
+            flippedCards.push(index);
+            if (flippedCards.length === 2) { moves += 1; isBoardLocked = true; checkForMatch(flippedCards[0], flippedCards[1], px, py); }
+            else { updateHUD(); }
+        }
+        function checkForMatch(idx1, idx2, px, py) {
+            const card1 = cards[idx1]; const card2 = cards[idx2];
+            const scene1 = document.querySelector(`[data-card-index="${idx1}"]`); const scene2 = document.querySelector(`[data-card-index="${idx2}"]`);
+            if (card1.pairId === card2.pairId) {
+                card1.isMatched = true; card2.isMatched = true; matchedPairs += 1;
+                savedState.totalMatches = (savedState.totalMatches || 0) + 1; savedState.dailyMatches = (savedState.dailyMatches || 0) + 1;
+                if (scene1) scene1.classList.add('is-matched'); if (scene2) scene2.classList.add('is-matched');
+                combo = Math.min(8, combo + 1);
+                if (combo > (savedState.maxCombo || 1)) savedState.maxCombo = combo;
+                if (combo >= 3) unlockBadge('combo_master');
+                const gainedPoints = 100 * combo; const gainedGold = 10 + (combo - 1) * 3;
+                savedState.score += gainedPoints; savedState.gold += gainedGold;
+                if (gameMode === 'duel') duelScores[duelTurn] += 1;
+                if (gameMode === 'speed') { speedTimeLeft += 3; spawnFloatingPop(`+${gainedPoints} Puan • +3sn ⚡`, px, py, 'text-emerald-300'); }
+                else { spawnFloatingPop(`+${gainedPoints} • +${gainedGold} 🪙`, px, py, 'text-emerald-300'); }
+                if (card1.specialType === 'time_freeze') { freezeRemainingSec += 8; speedTimeLeft += 5; sfx.special(); spawnFloatingPop('❄️ Zaman 8sn Dondu! +5sn', px, py - 24, 'text-sky-300'); }
+                else { sfx.match(); }
+                spawnConfettiBurst(px, py, 14); flippedCards = []; isBoardLocked = false;
+                saveProgress(); updateSidebarAndAchievements(); updateHUD(); checkBoardCompletion();
+            } else {
+                combo = 1; sfx.wrong();
+                if (scene1) scene1.classList.add('is-wrong'); if (scene2) scene2.classList.add('is-wrong');
+                setTimeout(() => {
+                    card1.isFlipped = false; card2.isFlipped = false;
+                    if (scene1) scene1.classList.remove('is-flipped', 'is-wrong');
+                    if (scene2) scene2.classList.remove('is-flipped', 'is-wrong');
+                    flippedCards = []; isBoardLocked = false;
+                    if (gameMode === 'duel') duelTurn = duelTurn === 1 ? 2 : 1;
+                    updateHUD();
+                    if (gameMode === 'duel' && duelTurn === 2 && savedState.duelVsBot) scheduleBotMoveIfNeeded();
+                }, 760);
+            }
+        }
+        function checkBoardCompletion() {
+            const config = LEVELS[savedState.currentLevel - 1];
+            const allBonusFound = cards.every(c => c.specialType !== 'gold_joker' || c.isMatched);
+            if (matchedPairs === config.pairs && allBonusFound) { clearAllTimers(); isBoardLocked = true; setTimeout(() => handleLevelComplete(), 480); }
+            else if (matchedPairs === config.pairs && !allBonusFound) { setStatusBanner('🌟 Tüm çiftler tamamlandı! Son Altın Joker kartını bul!', 'preview'); }
+            else if (gameMode === 'duel' && duelTurn === 2 && savedState.duelVsBot) { scheduleBotMoveIfNeeded(); }
+        }
+        function scheduleBotMoveIfNeeded() {
+            if (gameMode !== 'duel' || !savedState.duelVsBot || duelTurn !== 2 || isBoardLocked || isBotThinking) return;
+            isBotThinking = true; updateHUD();
+            setTimeout(() => {
+                if (gameMode !== 'duel' || !savedState.duelVsBot || duelTurn !== 2 || isBoardLocked) { isBotThinking = false; updateHUD(); return; }
+                const availableIndices = cards.map((c, idx) => (!c.isMatched && !c.isFlipped ? idx : -1)).filter(idx => idx !== -1);
+                if (availableIndices.length < 2) { isBotThinking = false; updateHUD(); return; }
+                let firstIdx = availableIndices[Math.floor(Math.random() * availableIndices.length)];
+                let secondIdx = -1;
+                const matchingCandidate = availableIndices.find(idx => idx !== firstIdx && cards[idx].icon === cards[firstIdx].icon);
+                if (matchingCandidate !== undefined && Math.random() < 0.7) secondIdx = matchingCandidate;
+                else { const others = availableIndices.filter(idx => idx !== firstIdx); secondIdx = others[Math.floor(Math.random() * others.length)]; }
+                const openCardForBot = (idx) => {
+                    const target = cards[idx]; if (!target || target.isFlipped || target.isMatched) return false;
+                    const scene = document.querySelector(`[data-card-index="${idx}"]`);
+                    target.isFlipped = true; if (scene) scene.classList.add('is-flipped'); sfx.flip(); return true;
+                };
+                if (!openCardForBot(firstIdx)) { isBotThinking = false; updateHUD(); return; }
+                setTimeout(() => {
+                    if (gameMode !== 'duel' || !savedState.duelVsBot || duelTurn !== 2 || !openCardForBot(secondIdx)) { isBotThinking = false; updateHUD(); return; }
+                    moves += 1; isBoardLocked = true; isBotThinking = false;
+                    const scene2 = document.querySelector(`[data-card-index="${secondIdx}"]`);
+                    const rect = scene2 ? scene2.getBoundingClientRect() : null;
+                    checkForMatch(firstIdx, secondIdx, rect ? rect.left + rect.width / 2 : window.innerWidth / 2, rect ? rect.top + rect.height / 2 : window.innerHeight / 2);
+                }, 480);
+            }, 620);
+        }
+        function handleLevelComplete() {
+            const config = LEVELS[savedState.currentLevel - 1]; sfx.levelWin();
+            spawnConfettiBurst(window.innerWidth / 2, window.innerHeight / 2.5, 36);
+            let starsEarned = 1;
+            if (moves <= config.targetMoves) starsEarned = 3;
+            else if (moves <= config.targetMoves + 4) starsEarned = 2;
+            const prevStars = savedState.levelStars[config.level] || 0;
+            if (starsEarned > prevStars) savedState.levelStars[config.level] = starsEarned;
+            if (starsEarned === 3) { savedState.dailyThreeStars = (savedState.dailyThreeStars || 0) + 1; unlockBadge('speed_star'); }
+            if (config.level === 1) unlockBadge('first_step');
+            if (config.level < 50 && savedState.maxUnlockedLevel < config.level + 1) savedState.maxUnlockedLevel = config.level + 1;
+            let bonusGold = 15 + starsEarned * 5;
+            if (gameMode === 'speed' && speedTimeLeft > 0) { const timeBonus = speedTimeLeft * 2; bonusGold += timeBonus; savedState.score += timeBonus * 10; }
+            savedState.gold += bonusGold; checkMilestoneBadges(); saveProgress(); updateSidebarAndAchievements();
+            const starsRow = document.getElementById('completeStarsRow'); starsRow.innerHTML = '';
+            for (let s = 1; s <= 3; s++) {
+                const span = document.createElement('span'); span.textContent = s <= starsEarned ? '⭐' : '☆';
+                span.className = s <= starsEarned ? 'text-amber-300' : 'text-slate-600'; starsRow.appendChild(span);
+            }
+            if (gameMode === 'duel') {
+                const p1Name = savedState.playerName || '1. Oyuncu'; const p2Name = savedState.duelVsBot ? 'Akıllı Bot' : '2. Oyuncu';
+                if (duelScores[1] > duelScores[2]) { document.getElementById('completeTitle').textContent = `🏆 ${p1Name} Kazandı!`; document.getElementById('completeSubtitle').textContent = `${duelScores[1]} - ${duelScores[2]} skorla üstünlük sağladın!`; }
+                else if (duelScores[2] > duelScores[1]) { document.getElementById('completeTitle').textContent = `🤖 ${p2Name} Kazandı!`; document.getElementById('completeSubtitle').textContent = `${duelScores[2]} - ${duelScores[1]} skorla tur tamamlandı.`; }
+                else { document.getElementById('completeTitle').textContent = `🤝 Dostluk Beraberliği!`; document.getElementById('completeSubtitle').textContent = `${duelScores[1]} - ${duelScores[2]} eşit skorla bitti!`; }
+            } else {
+                document.getElementById('completeTitle').textContent = `Kademe ${config.level} Tamamlandı!`;
+                document.getElementById('completeSubtitle').textContent = `${moves} hamlede bitirdin (Hedef: ${config.targetMoves}).`;
+            }
+            document.getElementById('completeStatsSummary').innerHTML = `<div><div class="text-slate-400">Hamle</div><div class="font-black text-white text-sm">${moves}</div></div><div><div class="text-slate-400">Kazanılan Altın</div><div class="font-black text-amber-300 text-sm">+${bonusGold} 🪙</div></div><div><div class="text-slate-400">Toplam Puan</div><div class="font-black text-emerald-300 text-sm">${savedState.score.toLocaleString('tr-TR')}</div></div>`;
+            const nextBtn = document.getElementById('nextLevelBtn'); nextBtn.disabled = config.level >= 50;
+            nextBtn.textContent = config.level >= 50 ? '50/50 Tamamlandı!' : 'Sonraki Kademe →';
+            toggleModal('levelCompleteModal', true);
+        }
+        function goToNextLevel() { toggleModal('levelCompleteModal', false); if (savedState.currentLevel < 50) startLevel(savedState.currentLevel + 1); }
+        function restartCurrentLevel() { toggleModal('levelCompleteModal', false); startLevel(savedState.currentLevel); }
+        function retrySpeedLevel() { toggleModal('timeUpModal', false); startLevel(savedState.currentLevel); }
+        function closeTimeUpAndClassic() { toggleModal('timeUpModal', false); gameMode = 'classic'; startLevel(savedState.currentLevel); }
+        function findBestMatchPairIndices() {
+            if (flippedCards.length === 1) {
+                const openIdx = flippedCards[0]; const openCard = cards[openIdx];
+                if (openCard && !openCard.isMatched) {
+                    const mateIdx = cards.findIndex((c, idx) => idx !== openIdx && !c.isMatched && !c.isFlipped && c.pairId === openCard.pairId);
+                    if (mateIdx !== -1) return [openIdx, mateIdx];
+                }
+            }
+            const unmatchedIndices = cards.map((c, idx) => (!c.isMatched && !c.isFlipped ? idx : -1)).filter(idx => idx !== -1);
+            for (let i = 0; i < unmatchedIndices.length; i++) {
+                for (let j = i + 1; j < unmatchedIndices.length; j++) {
+                    if (cards[unmatchedIndices[i]].pairId === cards[unmatchedIndices[j]].pairId) return [unmatchedIndices[i], unmatchedIndices[j]];
+                }
+            }
+            const singleJokerIdx = unmatchedIndices.find(idx => cards[idx].specialType === 'gold_joker');
+            if (singleJokerIdx !== undefined) return [singleJokerIdx];
+            return null;
+        }
+        function useHint() {
+            if (isBoardLocked || isBotThinking || savedState.hints <= 0) return;
+            const pairIndices = findBestMatchPairIndices(); if (!pairIndices) return;
+            savedState.hints -= 1; saveProgress(); updateHUD(); sfx.flip(); isBoardLocked = true;
+            pairIndices.forEach(idx => { const el = document.querySelector(`[data-card-index="${idx}"]`); if (el) el.classList.add('hint-highlight'); });
+            setTimeout(() => {
+                pairIndices.forEach(idx => { const el = document.querySelector(`[data-card-index="${idx}"]`); if (el) el.classList.remove('hint-highlight'); });
+                isBoardLocked = false; updateHUD();
+            }, 1150);
+        }
+        function buyHintWithGold() {
+            if (savedState.gold < 35) return;
+            savedState.gold -= 35; savedState.hints += 1; saveProgress(); sfx.match();
+            spawnFloatingPop('+1 💡 Alındı!', window.innerWidth / 2, window.innerHeight - 110, 'text-amber-300');
+            updateSidebarAndAchievements(); updateHUD();
+        }
+        function useXrayPowerUp() {
+            if (isBoardLocked || isBotThinking || savedState.gold < 45) return;
+            savedState.gold -= 45; saveProgress(); updateSidebarAndAchievements(); updateHUD(); sfx.special(); isBoardLocked = true;
+            cards.forEach((_, idx) => { const el = document.querySelector(`[data-card-index="${idx}"]`); if (el) el.classList.add('is-flipped'); });
+            setStatusBanner('👁️ Röntgen Gözlüğü aktif! Tüm kartlar 1.5 saniye görünür.', 'preview');
+            setTimeout(() => {
+                cards.forEach((c, idx) => { if (!c.isMatched && !c.isFlipped) { const el = document.querySelector(`[data-card-index="${idx}"]`); if (el) el.classList.remove('is-flipped'); } });
+                isBoardLocked = false; updateHUD();
+            }, 1500);
+        }
+        function useMagnetPowerUp() {
+            if (isBoardLocked || isBotThinking || savedState.gold < 40) return;
+            const pairIndices = findBestMatchPairIndices(); if (!pairIndices) return;
+            savedState.gold -= 40;
+            if (pairIndices.length === 1 && cards[pairIndices[0]].specialType === 'gold_joker') {
+                const jIdx = pairIndices[0]; cards[jIdx].isFlipped = true; cards[jIdx].isMatched = true;
+                const el = document.querySelector(`[data-card-index="${jIdx}"]`); if (el) el.classList.add('is-flipped', 'is-matched');
+                savedState.gold += 25; savedState.score += 200; if (gameMode === 'duel') duelScores[duelTurn] += 2;
+                sfx.special(); spawnFloatingPop('🧲🌟 Altın Joker Çekildi! +25 🪙', window.innerWidth / 2, window.innerHeight / 2, 'text-amber-300');
+                saveProgress(); updateSidebarAndAchievements(); updateHUD(); checkBoardCompletion(); return;
+            }
+            savedState.totalMatches = (savedState.totalMatches || 0) + 1; savedState.dailyMatches = (savedState.dailyMatches || 0) + 1;
+            matchedPairs += 1; if (gameMode === 'duel') duelScores[duelTurn] += 1;
+            pairIndices.forEach(idx => {
+                cards[idx].isFlipped = true; cards[idx].isMatched = true;
+                const el = document.querySelector(`[data-card-index="${idx}"]`); if (el) el.classList.add('is-flipped', 'is-matched');
+            });
+            flippedCards = []; sfx.special(); spawnFloatingPop('🧲 Mıknatıs Çift Buldu!', window.innerWidth / 2, window.innerHeight / 2, 'text-fuchsia-300');
+            saveProgress(); updateSidebarAndAchievements(); updateHUD(); checkBoardCompletion();
+        }
+        function openLevelMapModal() {
+            const grid = document.getElementById('levelMapGrid'); grid.innerHTML = '';
+            for (let lvl = 1; lvl <= 50; lvl++) {
+                const unlocked = lvl <= savedState.maxUnlockedLevel; const isCurrent = lvl === savedState.currentLevel; const stars = savedState.levelStars[lvl] || 0;
+                const btn = document.createElement('button'); btn.disabled = !unlocked;
+                btn.className = `p-2 rounded-xl border text-center transition-all flex flex-col items-center justify-center ${isCurrent ? 'bg-indigo-600 border-amber-300 text-white font-black shadow-md' : unlocked ? 'bg-slate-800/90 hover:bg-slate-700 border-slate-600 text-white font-extrabold' : 'bg-slate-950/60 border-slate-800 text-slate-600 cursor-not-allowed'}`;
+                const starStr = unlocked ? '⭐'.repeat(stars) + '☆'.repeat(3 - stars) : '🔒';
+                btn.innerHTML = `<span class="text-xs font-black">${lvl}</span><span class="text-[9px] leading-tight mt-0.5">${starStr}</span>`;
+                btn.onclick = () => { toggleModal('levelMapModal', false); startLevel(lvl); };
+                grid.appendChild(btn);
+            }
+            toggleModal('levelMapModal', true);
+        }
+        function openReportModal() {
+            const totalStars = Object.values(savedState.levelStars || {}).reduce((acc, s) => acc + (Number(s) || 0), 0);
+            const mins = Math.floor((savedState.playSeconds || 0) / 60); const secs = (savedState.playSeconds || 0) % 60;
+            document.getElementById('reportStatsGrid').innerHTML = `<div class="p-3 rounded-2xl bg-slate-950/80 border border-slate-800"><div class="text-[11px] text-slate-400">En Yüksek Kombo</div><div class="text-lg font-black text-pink-400">x${savedState.maxCombo || 1}</div></div><div class="p-3 rounded-2xl bg-slate-950/80 border border-slate-800"><div class="text-[11px] text-slate-400">Toplam Eşleşme</div><div class="text-lg font-black text-cyan-300">${savedState.totalMatches || 0}</div></div><div class="p-3 rounded-2xl bg-slate-950/80 border border-slate-800"><div class="text-[11px] text-slate-400">Toplam Yıldız</div><div class="text-lg font-black text-amber-300">${totalStars} / 150</div></div><div class="p-3 rounded-2xl bg-slate-950/80 border border-slate-800"><div class="text-[11px] text-slate-400">Oynama Süresi</div><div class="text-lg font-black text-emerald-300">${mins}dk ${secs}sn</div></div>`;
+            toggleModal('reportModal', true);
+        }
+        function resetAllProgress() {
+            const resetBtn = document.getElementById('resetProgressBtn');
+            if (!resetConfirmPending) {
+                resetConfirmPending = true;
+                if (resetBtn) resetBtn.textContent = 'Emin misin? Tekrar basarak tüm ilerlemeyi sıfırla';
+                if (resetConfirmTimer) clearTimeout(resetConfirmTimer);
+                resetConfirmTimer = setTimeout(() => { resetConfirmPending = false; if (resetBtn) resetBtn.textContent = 'Tüm İlerlemeyi Sıfırla'; }, 4000);
+                return;
+            }
+            resetConfirmPending = false; if (resetConfirmTimer) clearTimeout(resetConfirmTimer);
+            if (resetBtn) resetBtn.textContent = 'Tüm İlerlemeyi Sıfırla';
+            localStorage.removeItem(STORAGE_KEY);
+            savedState = { ...DEFAULT_STATE, levelStars: {}, unlockedBadges: [] };
+            currentWheelAngle = 0; resetWheelVisualIfNeeded(); applyEnvironmentVisuals(); updateSidebarAndAchievements();
+            toggleModal('reportModal', false); startLevel(1); openWelcomeModalForEdit();
+        }
+        function toggleSoundEffects() {
+            sfx.enabled = !sfx.enabled; const btn = document.getElementById('soundToggleBtn');
+            btn.textContent = sfx.enabled ? '🔊 Ses Açık' : '🔇 Ses Kapalı';
+            btn.className = `game-btn px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-extrabold ${sfx.enabled ? 'text-emerald-300' : 'text-slate-400'}`;
+        }
+        function toggleMusic() {
+            const nextState = !sfx.musicEnabled; if (nextState && !sfx.enabled) toggleSoundEffects();
+            sfx.setMusic(nextState); const btn = document.getElementById('musicToggleBtn');
+            btn.textContent = nextState ? '🎵 Açık' : '🎵 Kapalı';
+            btn.className = `game-btn px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-extrabold ${nextState ? 'text-indigo-300' : 'text-slate-400'}`;
+            spawnFloatingPop(nextState ? '🎵 Müzik Açıldı' : '🎵 Müzik Kapandı', window.innerWidth / 2, 95, 'text-indigo-300');
+        }
+        function toggleFullscreenMode() {
+            try { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); else document.exitFullscreen().catch(() => {}); } catch (e) {}
+        }
+        function openExitModal() {
+            saveProgress();
+            document.getElementById('exitSummaryLevel').textContent = `${savedState.currentLevel}/50`;
+            document.getElementById('exitSummaryScore').textContent = (savedState.score || 0).toLocaleString('tr-TR');
+            document.getElementById('exitSummaryGold').textContent = savedState.gold;
+            toggleModal('exitModal', true);
+        }
+        function returnToWelcomeScreen() { toggleModal('exitModal', false); openWelcomeModalForEdit(); }
+        function closeGameCompletely() {
+            saveProgress(); clearAllTimers(); sfx.setMusic(false); toggleModal('exitModal', false);
+            try { window.open('', '_self'); window.close(); } catch (e) {}
+            document.getElementById('appContainer').classList.add('hidden');
+            document.getElementById('closedScreen').classList.remove('hidden');
+        }
+        function reopenGame() {
+            document.getElementById('closedScreen').classList.add('hidden');
+            document.getElementById('appContainer').classList.remove('hidden');
+            startLevel(savedState.currentLevel);
+        }
+        function switchGameMode(newMode) { if (gameMode === newMode) return; gameMode = newMode; sfx.flip(); startLevel(savedState.currentLevel); }
+        function toggleDuelOpponentType() { savedState.duelVsBot = !savedState.duelVsBot; saveProgress(); sfx.flip(); startLevel(savedState.currentLevel); }
+        document.addEventListener('keydown', (e) => {
+            const activeTag = document.activeElement ? document.activeElement.tagName : '';
+            if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
+            const anyModalOpen = Array.from(document.querySelectorAll('[id$="Modal"]')).some(m => !m.classList.contains('hidden'));
+            if (anyModalOpen) return;
+            if (e.key === 'm' || e.key === 'M') { toggleMusic(); return; }
+            if (e.key === 'f' || e.key === 'F') { toggleFullscreenMode(); return; }
+            if (!cards.length) return;
+            const config = LEVELS[savedState.currentLevel - 1]; const cols = config.cols || 4;
+            if (e.key === 'ArrowRight') { e.preventDefault(); kbFocusIndex = (kbFocusIndex + 1) % cards.length; }
+            else if (e.key === 'ArrowLeft') { e.preventDefault(); kbFocusIndex = (kbFocusIndex - 1 + cards.length) % cards.length; }
+            else if (e.key === 'ArrowDown') { e.preventDefault(); kbFocusIndex = (kbFocusIndex + cols) % cards.length; }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); kbFocusIndex = (kbFocusIndex - cols + cards.length) % cards.length; }
+            else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleCardClick(kbFocusIndex); return; }
+            else return;
+            document.querySelectorAll('.card-scene').forEach((el, idx) => el.classList.toggle('kb-focused', idx === kbFocusIndex));
+        });
+        window.addEventListener('DOMContentLoaded', () => {
+            applyEnvironmentVisuals(); updateSidebarAndAchievements(); startLevel(savedState.currentLevel);
+            if (!savedState.playerName) openWelcomeModalForEdit();
+            playTimeInterval = setInterval(() => {
+                if (!document.getElementById('closedScreen').classList.contains('hidden')) return;
+                savedState.playSeconds = (savedState.playSeconds || 0) + 1;
+                if (savedState.playSeconds % 15 === 0) saveProgress();
+            }, 1000);
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            }
+        });
+    </script>

@@ -1,0 +1,42 @@
+name: Android APK Olustur
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu Cek
+        uses: actions/checkout@v4
+
+      - name: Node.js Kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Java 17 Kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Capacitor Projesini Hazirla ve APK Derle
+        run: |
+          mkdir -p www
+          cp index.html manifest.json sw.js icon.svg www/
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "Eslestirme" "com.oyun.eslestirme" --web-dir www
+          npx cap add android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: APK Dosyasini Indirilebilir Yap
+        uses: actions/upload-artifact@v4
+        with:
+          name: Eslestirme-Android-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk

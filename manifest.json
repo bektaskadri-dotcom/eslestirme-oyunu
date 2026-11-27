@@ -1,0 +1,20 @@
+{
+  "name": "EŞLEŞTİRME - 50 Kademeli Hafıza Oyunu",
+  "short_name": "Eşleştirme",
+  "description": "50 kademeli, 3 oyun modlu, mağazalı ve günlük şans çarklı hafıza ve eşleştirme oyunu.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090d16",
+  "theme_color": "#1e1b4b",
+  "lang": "tr",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
