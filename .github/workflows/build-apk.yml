@@ -25,15 +25,12 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Android SDK Kur
-        uses: android-actions/setup-android@v3
-
       - name: Capacitor Projesini Hazirla ve APK Derle
         run: |
           mkdir -p www
           cp index.html manifest.json sw.js icon.svg www/
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "Eslestirme" "com.oyun.eslestirme" --web-dir www
           npx cap add android
           cd android
